@@ -21,7 +21,8 @@ class ConnectionsControllerTest < ActionDispatch::IntegrationTest
     get connect_path
     assert_response :success
     assert_select "form[action=?][method=post][data-turbo=false] button img[alt=?][src*=?]", "/auth/strava", "Connect with Strava", "connect_with_strava_orange"
-    assert_select "button#garmin-coming-soon[disabled]", text: /Garmin/
+    assert_select "button#garmin-coming-soon[disabled]", text: /Garmin Connect™/
+    assert_select "button#garmin-coming-soon img[src*=?][height=88]", "garmin_connect_tile"
     assert_select "form[action=?] button", session_path, text: "Sign out"
   end
 
