@@ -1,0 +1,26 @@
+one_strava:
+  user: one
+  provider: strava
+  uid: "1001"
+  access_token: access-one
+  refresh_token: refresh-one
+  expires_at: <%= 6.hours.from_now.to_fs(:db) %>
+  scope: read,activity:read_all
+
+two_strava:
+  user: two
+  provider: strava
+  uid: "1002"
+  access_token: access-two
+  refresh_token: refresh-two
+  expires_at: <%= 6.hours.from_now.to_fs(:db) %>
+  scope: read,activity:read_all
+
+facebook_no_email_strava:
+  user: facebook_no_email
+  provider: strava
+  uid: "1003"
+  access_token: access-three
+  refresh_token: refresh-three
+  expires_at: <%= 6.hours.from_now.to_fs(:db) %>
+  scope: read,activity:read_all

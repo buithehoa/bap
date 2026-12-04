@@ -5,6 +5,10 @@ Rails.application.routes.draw do
       constraints: { provider: Regexp.union(Rails.configuration.x.sign_in_providers) }
   get "auth/failure" => "sessions#failure"
 
+  # POST /auth/strava is handled by the OmniAuth middleware too.
+  get "connect" => "connections#index"
+  get "auth/strava/callback" => "connections#create"
+
   get "dashboard" => "dashboard#show"
   get "privacy" => "privacy#show"
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html

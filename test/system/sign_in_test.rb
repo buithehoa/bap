@@ -12,12 +12,17 @@ class SignInTest < ApplicationSystemTestCase
     assert_button "Sign in with Google"
   end
 
-  test "user signs in with Facebook without an email" do
+  test "a new Facebook user without an email connects Strava, then sees the dashboard" do
     mock_facebook_auth(uid: "fb-sys", name: "Sys FB")
+    mock_strava_auth(uid: "3001")
     visit root_path
     click_on "Continue with Facebook"
+    assert_current_path connect_path
+    assert_button "Garmin · coming soon 🌽", disabled: true
+    find("button img[alt='Connect with Strava']").click
     assert_current_path dashboard_path
     assert_text "Sys FB"
     assert_text "Signed in with Facebook"
+    assert_selector "img[alt='Powered by Strava']"
   end
 end

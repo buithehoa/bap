@@ -10,7 +10,21 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_26_141407) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_04_090000) do
+  create_table "connections", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.string "provider", null: false
+    t.string "uid", null: false
+    t.text "access_token", null: false
+    t.text "refresh_token", null: false
+    t.datetime "expires_at", null: false
+    t.string "scope"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["provider", "uid"], name: "index_connections_on_provider_and_uid", unique: true
+    t.index ["user_id", "provider"], name: "index_connections_on_user_id_and_provider", unique: true
+  end
+
   create_table "sessions", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.string "ip_address"
@@ -32,5 +46,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_26_141407) do
     t.index ["provider", "uid"], name: "index_users_on_provider_and_uid", unique: true
   end
 
+  add_foreign_key "connections", "users"
   add_foreign_key "sessions", "users"
 end

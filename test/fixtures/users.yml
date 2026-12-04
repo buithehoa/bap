@@ -15,3 +15,9 @@ facebook_no_email:
   uid: fb-uid-one
   name: Facebook Person
   image_url: https://graph.facebook.com/v24.0/fb-uid-one/picture?type=normal
+
+not_connected:
+  provider: google_oauth2
+  uid: google-uid-not-connected
+  name: Not Connected
+  email_address: not-connected@example.com

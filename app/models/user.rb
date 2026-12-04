@@ -3,11 +3,17 @@ class User < ApplicationRecord
   PROVIDERS = PROVIDER_NAMES.keys
 
   has_many :sessions, dependent: :destroy
+  has_many :connections, dependent: :destroy
 
   normalizes :email_address, with: ->(e) { e.strip.downcase }
 
   validates :provider, inclusion: { in: PROVIDERS }
   validates :uid, presence: true, uniqueness: { scope: :provider }
+
+  # Whether the user has connected an activity service (Strava, later Garmin).
+  def connected?
+    connections.exists?
+  end
 
   def provider_name
     PROVIDER_NAMES.fetch(provider)

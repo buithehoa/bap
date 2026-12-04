@@ -32,4 +32,12 @@ class PrivacyControllerTest < ActionDispatch::IntegrationTest
     assert_select "section[lang=en]", text: /Apps and websites/
     assert_select "section[lang=vi]", text: /Ứng dụng và trang web/
   end
+
+  test "privacy policy covers the Strava connection" do
+    get privacy_path
+    assert_select "section[lang=en] li#strava", text: /encrypted/
+    assert_select "section[lang=en] li#strava", text: /private ones/
+    assert_select "section[lang=vi] li#strava-vi", text: /Strava/
+    assert_select "a[href=?]", "https://www.strava.com/settings/apps", count: 2
+  end
 end
