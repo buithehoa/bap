@@ -21,7 +21,9 @@ module Bap
     # These settings can be overridden in specific environments using the files
     # in config/environments, which are processed later.
     #
-    # config.time_zone = "Central Time (US & Canada)"
+    # Bap's users are in Vietnam: weeks run Monday to Sunday in Ho Chi Minh time.
+    config.time_zone = "Asia/Ho_Chi_Minh"
+    config.beginning_of_week = :monday
     # config.eager_load_paths << Rails.root.join("extras")
   end
 end

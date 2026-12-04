@@ -28,4 +28,41 @@ class ConnectionTest < ActiveSupport::TestCase
     assert users(:one).connected?
     assert_not users(:not_connected).connected?
   end
+
+  test "access_token! returns the stored token while it has over 5 minutes left" do
+    connection = connections(:one_strava)
+    connection.update!(expires_at: 6.minutes.from_now)
+    assert_equal "access-one", connection.access_token!
+  end
+
+  test "access_token! refreshes an expiring token and stores the rotated refresh token" do
+    connection = connections(:one_strava)
+    connection.update!(expires_at: 4.minutes.from_now)
+    expires_at = 6.hours.from_now.to_i
+    stub_strava(:refresh) do |token|
+      assert_equal "refresh-one", token
+      { "access_token" => "access-new", "refresh_token" => "refresh-new", "expires_at" => expires_at }
+    end
+
+    assert_equal "access-new", connection.access_token!
+    connection.reload
+    assert_equal [ "access-new", "refresh-new", expires_at ], [ connection.access_token, connection.refresh_token, connection.expires_at.to_i ]
+  end
+
+  test "access_token! uses tokens another request already rotated" do
+    connection = connections(:one_strava)
+    connection.update!(expires_at: 1.minute.ago)
+    stale = Connection.find(connection.id)
+    connection.update!(access_token: "rotated-access", refresh_token: "rotated-refresh", expires_at: 6.hours.from_now)
+    stub_strava(:refresh) { raise StravaApi::Unauthorized }
+
+    assert_equal "rotated-access", stale.access_token!
+  end
+
+  test "access_token! raises when Strava rejects the refresh token" do
+    connection = connections(:one_strava)
+    connection.update!(expires_at: 1.minute.ago)
+    stub_strava(:refresh) { raise StravaApi::Unauthorized }
+    assert_raises(StravaApi::Unauthorized) { connection.access_token! }
+  end
 end
