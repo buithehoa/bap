@@ -144,4 +144,58 @@ class ConnectionsControllerTest < ActionDispatch::IntegrationTest
   ensure
     Rails.configuration.x.strava_enabled = original
   end
+
+  # Minitest 6 has no Object#stub, so swap the method for the block's duration.
+  def with_strava_revoke(result)
+    revoked = []
+    StravaApi.singleton_class.alias_method(:original_revoke, :revoke)
+    StravaApi.define_singleton_method(:revoke) { |token| revoked << token; result }
+    yield revoked
+  ensure
+    StravaApi.singleton_class.alias_method(:revoke, :original_revoke)
+    StravaApi.singleton_class.remove_method(:original_revoke)
+  end
+
+  test "the dashboard has a Disconnect Strava button next to Sign out" do
+    sign_in_as users(:one)
+    get dashboard_path
+    assert_select "form[action=?] input[name=_method][value=delete]", connection_path("strava")
+    assert_select "form[action=?][data-turbo-confirm] button", connection_path("strava"), text: "Disconnect Strava"
+  end
+
+  test "disconnecting revokes the token on Strava and sends the user back to connect" do
+    sign_in_as users(:one)
+    with_strava_revoke(true) do |revoked|
+      assert_difference("Connection.count", -1) { delete connection_path("strava") }
+      assert_equal [ "refresh-one" ], revoked
+    end
+    assert_redirected_to connect_path
+    assert_equal "Disconnected from Strava.", flash[:notice]
+    get dashboard_path
+    assert_redirected_to connect_path
+  end
+
+  test "disconnecting still forgets the connection when Strava doesn't confirm" do
+    sign_in_as users(:one)
+    with_strava_revoke(false) do
+      assert_difference("Connection.count", -1) { delete connection_path("strava") }
+    end
+    assert_redirected_to connect_path
+    assert_match "Strava didn't confirm", flash[:alert]
+  end
+
+  test "disconnecting without a connection is not found" do
+    sign_in_as @user
+    with_strava_revoke(true) do |revoked|
+      delete connection_path("strava")
+      assert_response :not_found
+      assert_empty revoked
+    end
+  end
+
+  test "only known services can be disconnected" do
+    sign_in_as users(:one)
+    delete "/connections/garmin"
+    assert_response :not_found
+  end
 end
