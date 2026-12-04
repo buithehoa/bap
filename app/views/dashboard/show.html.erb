@@ -24,8 +24,16 @@
     </div>
   </div>
 
-  <%= button_to "Sign out", session_path, method: :delete,
-        class: "mt-6 rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-200 font-medium cursor-pointer" %>
+  <div class="mt-6 flex flex-wrap gap-3">
+    <%= button_to "Sign out", session_path, method: :delete,
+          class: "rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-200 font-medium cursor-pointer" %>
+    <% if Current.user.connections.exists?(provider: "strava") %>
+      <%# For testing for now: revokes Bap's access on Strava and sends the user back to /connect. %>
+      <%= button_to "Disconnect Strava", connection_path("strava"), method: :delete,
+            form: { data: { turbo_confirm: "Disconnect Strava? Bap needs it to work, so you'll be asked to connect again." } },
+            class: "rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-200 font-medium cursor-pointer" %>
+    <% end %>
+  </div>
 
   <% if Current.user.connections.exists?(provider: "strava") %>
     <%# Strava's guidelines: show "Powered by Strava" wherever the app uses Strava data. %>

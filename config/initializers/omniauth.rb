@@ -15,6 +15,8 @@ Rails.application.config.x.sign_in_providers = [ "google_oauth2", ("facebook" if
 # client ID and secret are set, it isn't registered and nobody is asked to connect.
 strava_enabled = strava_client_id.present? && strava_client_secret.present?
 Rails.application.config.x.strava_enabled = strava_enabled
+Rails.application.config.x.strava_client_id = strava_client_id
+Rails.application.config.x.strava_client_secret = strava_client_secret
 require Rails.root.join("lib/omniauth/strategies/strava").to_s
 
 Rails.application.config.middleware.use OmniAuth::Builder do

@@ -8,6 +8,7 @@ Rails.application.routes.draw do
   # POST /auth/strava is handled by the OmniAuth middleware too.
   get "connect" => "connections#index"
   get "auth/strava/callback" => "connections#create"
+  delete "connections/:provider" => "connections#destroy", as: :connection, constraints: { provider: /strava/ }
 
   get "dashboard" => "dashboard#show"
   get "privacy" => "privacy#show"
