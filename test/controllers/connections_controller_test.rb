@@ -127,6 +127,7 @@ class ConnectionsControllerTest < ActionDispatch::IntegrationTest
     post "/auth/strava"
     assert_match %r{\Ahttps://www\.strava\.com/oauth/authorize\?}, response.location
     assert_includes response.location, "scope=#{CGI.escape("read,activity:read_all")}"
+    assert_includes response.location, "approval_prompt=force"
     assert_includes response.location, "redirect_uri=#{CGI.escape("http://www.example.com/auth/strava/callback")}"
   ensure
     OmniAuth.config.test_mode = true

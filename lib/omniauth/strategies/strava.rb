@@ -14,6 +14,10 @@ module OmniAuth
              # Strava wants client_id and client_secret in the token request body, not Basic auth.
              auth_scheme: :request_body
 
+      # Always show the consent screen, so someone who unticked private
+      # activities, and was refused, gets to tick it on the next try.
+      option :authorize_params, { approval_prompt: "force" }
+
       # The token response carries the athlete, so no extra API call is needed.
       uid { athlete["id"].to_s }
 
