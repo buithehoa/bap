@@ -7,28 +7,29 @@
 
   <section lang="en">
     <h1>Privacy Policy</h1>
-    <p class="text-sm text-gray-500">Last updated: November 26, 2026</p>
+    <p class="text-sm text-gray-500">Last updated: December 4, 2026</p>
 
     <p>Bap ("Tập Đều Như Bắp", bap.fly.dev) is a small personal project. This page explains what it stores about you and why.</p>
 
     <h2>What we store</h2>
     <ul>
       <li>When you sign in with Google or Facebook: that account's ID, your name, your email address (Facebook may not share one) and a link to your profile photo. These are refreshed each time you sign in. We don't receive your password, and we don't ask for your contacts.</li>
+      <li id="strava">When you connect Strava: your Strava athlete ID, which permissions you granted, and the access tokens Strava gives Bap, stored encrypted. Bap asks to view all your activities, including private ones, and never posts or changes anything on your Strava account. Activities are read from Strava when you look at them and kept for at most 48 hours to make pages faster; they aren't stored permanently.</li>
       <li>For each sign-in session: the IP address and browser (user agent) it came from, kept until you sign out.</li>
       <li>One cookie that keeps you signed in. There are no analytics, advertising or tracking cookies.</li>
     </ul>
 
     <h2>How we use it</h2>
-    <p>Only to sign you in and show you your own account. We don't sell your data, share it with anyone, show ads, or use it to train AI models.</p>
+    <p>Only to sign you in and show you your own account and your own activities. No one else can see your Strava activities in Bap. We don't sell your data, share it with anyone, show ads, or use it, including anything from Strava, with AI models.</p>
 
     <h2>Where it is kept</h2>
-    <p>In a database on Fly.io servers in Singapore. We store only the link to your profile photo, not the photo itself; it is shown by loading it from Google's or Facebook's servers. Google and Facebook handle the sign-in itself, under <a href="https://policies.google.com/privacy">Google's Privacy Policy</a> and <a href="https://www.facebook.com/privacy/policy/">Meta's Privacy Policy</a>.</p>
+    <p>In a database on Fly.io servers in Singapore. We store only the link to your profile photo, not the photo itself; it is shown by loading it from Google's or Facebook's servers. Google and Facebook handle the sign-in itself, under <a href="https://policies.google.com/privacy">Google's Privacy Policy</a> and <a href="https://www.facebook.com/privacy/policy/">Meta's Privacy Policy</a>. Your Strava data is also covered by <a href="https://www.strava.com/legal/privacy">Strava's Privacy Policy</a>.</p>
 
     <h2 id="delete">Deleting your data</h2>
-    <p>We keep your data while your account exists. To delete your account and everything stored about you, email <a href="mailto:<%= contact %>"><%= contact %></a> from the address you sign in with. If you signed in with Facebook and Bap has no email address for you, email us from any address and include your Facebook name. Google and Facebook sign-ins are separate accounts: if you used both, say so and we will delete both. We delete everything within 30 days. You can also remove Bap's access at any time: in Google, from your Google Account's <a href="https://myaccount.google.com/connections">third-party connections</a> page; in Facebook, under <a href="https://www.facebook.com/settings?tab=applications">Settings → Apps and websites</a>.</p>
+    <p>We keep your data while your account exists. To delete your account and everything stored about you, email <a href="mailto:<%= contact %>"><%= contact %></a> from the address you sign in with. If you signed in with Facebook and Bap has no email address for you, email us from any address and include your Facebook name. Google and Facebook sign-ins are separate accounts: if you used both, say so and we will delete both. We delete everything within 30 days. You can also remove Bap's access at any time: in Google, from your Google Account's <a href="https://myaccount.google.com/connections">third-party connections</a> page; in Facebook, under <a href="https://www.facebook.com/settings?tab=applications">Settings → Apps and websites</a>; in Strava, under <a href="https://www.strava.com/settings/apps">Settings → My Apps</a>. Bap needs Strava or Garmin to work, so once you remove Strava's access you will be asked to connect again.</p>
 
     <h2>Changes</h2>
-    <p>If Bap starts storing anything else, for example activities from Strava or Garmin, this page will be updated before that feature is available, and you will be asked to connect those services separately.</p>
+    <p>If Bap starts storing anything else, for example activities from Garmin, this page will be updated before that feature is available, and you will be asked to connect that service separately.</p>
 
     <h2>Contact</h2>
     <p><a href="mailto:<%= contact %>"><%= contact %></a></p>
@@ -36,28 +37,29 @@
 
   <section lang="vi" id="vi" class="border-t border-gray-200 pt-12">
     <h1>Chính sách quyền riêng tư</h1>
-    <p class="text-sm text-gray-500">Cập nhật lần cuối: 26 tháng 11 năm 2026</p>
+    <p class="text-sm text-gray-500">Cập nhật lần cuối: 4 tháng 12 năm 2026</p>
 
     <p>Bap ("Tập Đều Như Bắp", bap.fly.dev) là một dự án cá nhân nhỏ. Trang này giải thích Bap lưu những gì về bạn và vì sao.</p>
 
     <h2>Chúng tôi lưu những gì</h2>
     <ul>
       <li>Khi bạn đăng nhập bằng Google hoặc Facebook: mã của tài khoản đó, tên, địa chỉ email của bạn (Facebook có thể không chia sẻ email) và liên kết tới ảnh đại diện. Những thông tin này được cập nhật mỗi lần bạn đăng nhập. Chúng tôi không nhận mật khẩu của bạn, và không yêu cầu danh bạ.</li>
+      <li id="strava-vi">Khi bạn kết nối Strava: mã vận động viên Strava của bạn, các quyền bạn đã cấp, và mã truy cập (token) mà Strava cấp cho Bap, được lưu ở dạng mã hóa. Bap xin quyền xem tất cả hoạt động của bạn, kể cả hoạt động riêng tư, và không bao giờ đăng hay thay đổi gì trên tài khoản Strava của bạn. Hoạt động được đọc từ Strava khi bạn xem và chỉ được giữ tối đa 48 giờ để trang tải nhanh hơn; chúng không được lưu lâu dài.</li>
       <li>Với mỗi phiên đăng nhập: địa chỉ IP và trình duyệt (user agent) đã dùng, được giữ đến khi bạn đăng xuất.</li>
       <li>Một cookie để giữ bạn ở trạng thái đăng nhập. Không có cookie phân tích, quảng cáo hay theo dõi.</li>
     </ul>
 
     <h2>Chúng tôi dùng dữ liệu để làm gì</h2>
-    <p>Chỉ để đăng nhập cho bạn và hiển thị tài khoản của chính bạn. Chúng tôi không bán, không chia sẻ dữ liệu của bạn với bất kỳ ai, không hiển thị quảng cáo và không dùng dữ liệu để huấn luyện mô hình AI.</p>
+    <p>Chỉ để đăng nhập cho bạn và hiển thị tài khoản cùng các hoạt động của chính bạn. Không ai khác xem được hoạt động Strava của bạn trên Bap. Chúng tôi không bán, không chia sẻ dữ liệu của bạn với bất kỳ ai, không hiển thị quảng cáo và không đưa dữ liệu của bạn, kể cả dữ liệu từ Strava, vào các mô hình AI.</p>
 
     <h2>Dữ liệu được lưu ở đâu</h2>
-    <p>Trong cơ sở dữ liệu trên máy chủ Fly.io tại Singapore. Chúng tôi chỉ lưu liên kết tới ảnh đại diện chứ không lưu chính bức ảnh; ảnh được hiển thị bằng cách tải từ máy chủ của Google hoặc Facebook. Việc đăng nhập do Google và Facebook xử lý, theo <a href="https://policies.google.com/privacy?hl=vi">Chính sách quyền riêng tư của Google</a> và <a href="https://www.facebook.com/privacy/policy/">Chính sách quyền riêng tư của Meta</a>.</p>
+    <p>Trong cơ sở dữ liệu trên máy chủ Fly.io tại Singapore. Chúng tôi chỉ lưu liên kết tới ảnh đại diện chứ không lưu chính bức ảnh; ảnh được hiển thị bằng cách tải từ máy chủ của Google hoặc Facebook. Việc đăng nhập do Google và Facebook xử lý, theo <a href="https://policies.google.com/privacy?hl=vi">Chính sách quyền riêng tư của Google</a> và <a href="https://www.facebook.com/privacy/policy/">Chính sách quyền riêng tư của Meta</a>. Dữ liệu Strava của bạn còn tuân theo <a href="https://www.strava.com/legal/privacy">Chính sách quyền riêng tư của Strava</a>.</p>
 
     <h2 id="xoa">Xóa dữ liệu của bạn</h2>
-    <p>Chúng tôi giữ dữ liệu khi tài khoản của bạn còn tồn tại. Để xóa tài khoản và mọi dữ liệu về bạn, hãy gửi email tới <a href="mailto:<%= contact %>"><%= contact %></a> từ địa chỉ bạn dùng để đăng nhập. Nếu bạn đăng nhập bằng Facebook và Bap không có địa chỉ email của bạn, hãy gửi email từ bất kỳ địa chỉ nào và ghi kèm tên Facebook của bạn. Đăng nhập bằng Google và bằng Facebook là hai tài khoản riêng: nếu bạn đã dùng cả hai, hãy cho chúng tôi biết và chúng tôi sẽ xóa cả hai. Chúng tôi sẽ xóa mọi dữ liệu trong vòng 30 ngày. Bạn cũng có thể gỡ quyền truy cập của Bap bất cứ lúc nào: với Google, tại trang <a href="https://myaccount.google.com/connections?hl=vi">kết nối với bên thứ ba</a> trong Tài khoản Google; với Facebook, tại <a href="https://www.facebook.com/settings?tab=applications">Cài đặt → Ứng dụng và trang web</a>.</p>
+    <p>Chúng tôi giữ dữ liệu khi tài khoản của bạn còn tồn tại. Để xóa tài khoản và mọi dữ liệu về bạn, hãy gửi email tới <a href="mailto:<%= contact %>"><%= contact %></a> từ địa chỉ bạn dùng để đăng nhập. Nếu bạn đăng nhập bằng Facebook và Bap không có địa chỉ email của bạn, hãy gửi email từ bất kỳ địa chỉ nào và ghi kèm tên Facebook của bạn. Đăng nhập bằng Google và bằng Facebook là hai tài khoản riêng: nếu bạn đã dùng cả hai, hãy cho chúng tôi biết và chúng tôi sẽ xóa cả hai. Chúng tôi sẽ xóa mọi dữ liệu trong vòng 30 ngày. Bạn cũng có thể gỡ quyền truy cập của Bap bất cứ lúc nào: với Google, tại trang <a href="https://myaccount.google.com/connections?hl=vi">kết nối với bên thứ ba</a> trong Tài khoản Google; với Facebook, tại <a href="https://www.facebook.com/settings?tab=applications">Cài đặt → Ứng dụng và trang web</a>; với Strava, tại <a href="https://www.strava.com/settings/apps">Cài đặt → Ứng dụng của tôi</a>. Bap cần Strava hoặc Garmin để hoạt động, nên sau khi bạn gỡ quyền của Strava, Bap sẽ đề nghị bạn kết nối lại.</p>
 
     <h2>Thay đổi</h2>
-    <p>Nếu Bap bắt đầu lưu thêm dữ liệu khác, ví dụ hoạt động từ Strava hoặc Garmin, trang này sẽ được cập nhật trước khi tính năng đó ra mắt, và bạn sẽ được hỏi riêng khi kết nối các dịch vụ đó.</p>
+    <p>Nếu Bap bắt đầu lưu thêm dữ liệu khác, ví dụ hoạt động từ Garmin, trang này sẽ được cập nhật trước khi tính năng đó ra mắt, và bạn sẽ được hỏi riêng khi kết nối dịch vụ đó.</p>
 
     <h2>Liên hệ</h2>
     <p><a href="mailto:<%= contact %>"><%= contact %></a></p>

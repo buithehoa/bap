@@ -1,0 +1,24 @@
+<% content_for :title, "Connect · Bap" %>
+
+<div class="w-full max-w-xl">
+  <%= render "shared/flash" %>
+
+  <h1 class="font-bold text-3xl">Connect your training</h1>
+  <p class="mt-2 text-gray-700">Bap works with your activities from Strava or Garmin. Connect one to continue.</p>
+
+  <div class="mt-8 flex flex-col items-start gap-4">
+    <%# Strava's official "Connect with Strava" button (developers.strava.com/guidelines), unmodified, at its 48px height.
+        Turbo is off: its fetch can't follow the redirect to strava.com. %>
+    <%= button_to "/auth/strava", method: :post, form: { data: { turbo: false } }, class: "cursor-pointer rounded-md" do %>
+      <%= image_tag "strava/connect_with_strava_orange.svg", alt: "Connect with Strava", width: 237, height: 48 %>
+    <% end %>
+
+    <button type="button" disabled id="garmin-coming-soon"
+            class="inline-flex h-12 w-[237px] items-center justify-center gap-2 rounded-md border border-dashed border-gray-300 bg-gray-50 text-sm font-medium text-gray-400 cursor-not-allowed">
+      Garmin · coming soon 🌽
+    </button>
+  </div>
+
+  <%= button_to "Sign out", session_path, method: :delete,
+        class: "mt-10 rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-200 font-medium cursor-pointer" %>
+</div>

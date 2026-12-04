@@ -26,4 +26,10 @@
 
   <%= button_to "Sign out", session_path, method: :delete,
         class: "mt-6 rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-200 font-medium cursor-pointer" %>
+
+  <% if Current.user.connections.exists?(provider: "strava") %>
+    <%# Strava's guidelines: show "Powered by Strava" wherever the app uses Strava data. %>
+    <%= image_tag "strava/powered_by_strava_orange.svg", id: "powered-by-strava", alt: "Powered by Strava",
+          width: 146, height: 15, class: "mt-12" %>
+  <% end %>
 </div>
