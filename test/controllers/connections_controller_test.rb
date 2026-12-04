@@ -146,15 +146,11 @@ class ConnectionsControllerTest < ActionDispatch::IntegrationTest
     Rails.configuration.x.strava_enabled = original
   end
 
-  # Minitest 6 has no Object#stub, so swap the method for the block's duration.
+  # Records what StravaApi.revoke was called with, and answers with result.
   def with_strava_revoke(result)
     revoked = []
-    StravaApi.singleton_class.alias_method(:original_revoke, :revoke)
-    StravaApi.define_singleton_method(:revoke) { |token| revoked << token; result }
+    stub_strava(:revoke) { |token| revoked << token; result }
     yield revoked
-  ensure
-    StravaApi.singleton_class.alias_method(:revoke, :original_revoke)
-    StravaApi.singleton_class.remove_method(:original_revoke)
   end
 
   test "the dashboard has a Disconnect Strava button next to Sign out" do

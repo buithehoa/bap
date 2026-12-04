@@ -24,10 +24,35 @@
     </div>
   </div>
 
+  <% if @summary %>
+    <section id="this-week" class="mt-8">
+      <div class="flex items-baseline justify-between gap-4">
+        <h2 class="font-semibold text-xl">This week</h2>
+        <%= button_to "Refresh", refresh_dashboard_path, class: "text-sm text-gray-600 underline underline-offset-2 hover:text-gray-900 cursor-pointer" %>
+      </div>
+      <p class="text-sm text-gray-500"><%= @summary.week_start.strftime("%a %-d %b") %> – <%= @summary.week_start.end_of_week.strftime("%a %-d %b") %></p>
+
+      <% if @strava_unavailable %>
+        <p id="strava-unavailable" class="mt-4 text-gray-700">Couldn't reach Strava. Try again in a few minutes.</p>
+      <% elsif @rows.empty? %>
+        <p id="no-activities" class="mt-4 text-gray-700">No activities yet this week. 🌽</p>
+      <% else %>
+        <ul class="mt-4 divide-y divide-gray-100 rounded-lg border border-gray-200">
+          <% @rows.each do |row| %>
+            <li class="activity-total flex justify-between px-4 py-3">
+              <span class="font-medium"><%= row.name %></span>
+              <span class="tabular-nums"><%= row.show_distance? ? format_distance(row.distance_m) : format_duration(row.moving_time_s) %></span>
+            </li>
+          <% end %>
+        </ul>
+      <% end %>
+    </section>
+  <% end %>
+
   <div class="mt-6 flex flex-wrap gap-3">
     <%= button_to "Sign out", session_path, method: :delete,
           class: "rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-200 font-medium cursor-pointer" %>
-    <% if Current.user.connections.exists?(provider: "strava") %>
+    <% if @strava %>
       <%# For testing for now: revokes Bap's access on Strava and sends the user back to /connect. %>
       <%= button_to "Disconnect Strava", connection_path("strava"), method: :delete,
             form: { data: { turbo_confirm: "Disconnect Strava? Bap needs it to work, so you'll be asked to connect again." } },
@@ -35,7 +60,7 @@
     <% end %>
   </div>
 
-  <% if Current.user.connections.exists?(provider: "strava") %>
+  <% if @strava %>
     <%# Strava's guidelines: show "Powered by Strava" wherever the app uses Strava data. %>
     <%= image_tag "strava/powered_by_strava_orange.svg", id: "powered-by-strava", alt: "Powered by Strava",
           width: 146, height: 15, class: "mt-12" %>

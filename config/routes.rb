@@ -11,6 +11,7 @@ Rails.application.routes.draw do
   delete "connections/:provider" => "connections#destroy", as: :connection, constraints: { provider: /strava/ }
 
   get "dashboard" => "dashboard#show"
+  post "dashboard/refresh" => "dashboard#refresh", as: :refresh_dashboard
   get "privacy" => "privacy#show"
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
