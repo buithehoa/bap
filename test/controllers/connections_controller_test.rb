@@ -182,7 +182,7 @@ class ConnectionsControllerTest < ActionDispatch::IntegrationTest
       assert_difference("Connection.count", -1) { delete connection_path("strava") }
     end
     assert_redirected_to connect_path
-    assert_match "Strava didn't confirm", flash[:alert]
+    assert_equal "Disconnected from Strava.", flash[:notice]
   end
 
   test "disconnecting without a connection is not found" do

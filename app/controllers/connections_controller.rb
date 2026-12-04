@@ -31,19 +31,14 @@ class ConnectionsController < ApplicationController
     already_connected
   end
 
-  # Revokes Bap's access on Strava, then forgets the connection. The connection
-  # goes even if Strava can't be reached, and the user is told to revoke it there.
+  # Revokes Bap's access on Strava, then forgets the connection. If Strava
+  # doesn't confirm, the connection still goes: athletes can also remove Bap
+  # under Strava's Settings → My Apps, and StravaApi logs the failure.
   def destroy
     connection = Current.user.connections.find_by!(provider: params[:provider])
-    revoked = StravaApi.revoke(connection.refresh_token)
+    StravaApi.revoke(connection.refresh_token)
     connection.destroy!
-
-    if revoked
-      redirect_to connect_path, notice: "Disconnected from Strava.", status: :see_other
-    else
-      redirect_to connect_path, status: :see_other,
-        alert: "Disconnected in Bap, but Strava didn't confirm. Remove Bap under Strava's Settings → My Apps."
-    end
+    redirect_to connect_path, notice: "Disconnected from Strava.", status: :see_other
   end
 
   private
