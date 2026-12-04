@@ -104,10 +104,10 @@ In production, they're Fly secrets (the leading space keeps the command out of s
 
 Strava isn't a way to sign in. After signing in with Google or Facebook, a user must connect Strava (Garmin later) before anything else works: until they do, every page sends them to `/connect`. That gate, and the Strava button, stay off until `STRAVA_CLIENT_ID` and `STRAVA_CLIENT_SECRET` are both set. The Strava strategy is `lib/omniauth/strategies/strava.rb`, and connections are stored in the `connections` table with their tokens encrypted (Active Record encryption, keys in `config/credentials.yml.enc`).
 
-1. At [strava.com/settings/api](https://www.strava.com/settings/api), create the API application. Strava allows one per account. Set:
+1. At [strava.com/settings/api](https://www.strava.com/settings/api), create the API application. Set:
    - **Website:** `https://bap.fly.dev`
    - **Authorization Callback Domain:** `bap.fly.dev`. Strava always allows `localhost` and `127.0.0.1` too, so the same app works locally.
-2. New apps can connect only their owner's athlete. Ask Strava for more capacity through its developer program.
+2. Check **Athlete Capacity** on that page: it limits how many athletes can connect. Bap's is 10.
 3. Put the **Client ID** and **Client Secret** in `.env` for local development:
 
    ```

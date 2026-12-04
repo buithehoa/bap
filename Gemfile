@@ -25,6 +25,8 @@ gem "omniauth-google-oauth2", "~> 1.2.3"
 # Sign in with Facebook [https://github.com/simi/omniauth-facebook]
 gem "omniauth-facebook", "~> 11.0.0"
 gem "omniauth-rails_csrf_protection", "~> 2.0.1"
+# Base of the Strava connection strategy in lib/omniauth/strategies/strava.rb
+gem "omniauth-oauth2", "~> 1.10.1"
 
 # Windows does not include zoneinfo files, so bundle the tzinfo-data gem
 gem "tzinfo-data", platforms: %i[ windows jruby ]

@@ -14,13 +14,13 @@
     <h2>What we store</h2>
     <ul>
       <li>When you sign in with Google or Facebook: that account's ID, your name, your email address (Facebook may not share one) and a link to your profile photo. These are refreshed each time you sign in. We don't receive your password, and we don't ask for your contacts.</li>
-      <li id="strava">When you connect Strava: your Strava athlete ID, which permissions you granted, and the access tokens Strava gives Bap, stored encrypted. Bap asks to view all your activities, including private ones, and never posts or changes anything on your Strava account. Activities are read from Strava when you look at them and kept for at most 48 hours to make pages faster; they aren't stored permanently.</li>
+      <li id="strava">When you connect Strava: your Strava athlete ID, which permissions you granted, and the access tokens Strava gives Bap, stored encrypted. Bap asks to view all your activities, including private ones, and never posts or changes anything on your Strava account. Bap reads your activities from Strava to show them to you. It may keep a short-lived copy to make pages faster, but doesn't store them permanently.</li>
       <li>For each sign-in session: the IP address and browser (user agent) it came from, kept until you sign out.</li>
       <li>One cookie that keeps you signed in. There are no analytics, advertising or tracking cookies.</li>
     </ul>
 
     <h2>How we use it</h2>
-    <p>Only to sign you in and show you your own account and your own activities. No one else can see your Strava activities in Bap. We don't sell your data, share it with anyone, show ads, or use it, including anything from Strava, with AI models.</p>
+    <p>Only to sign you in and show you your own account and your own activities. No one else can see your Strava activities in Bap. We don't sell your data, share it with anyone, show ads, or use it to train AI models. Your Strava data is never used with AI.</p>
 
     <h2>Where it is kept</h2>
     <p>In a database on Fly.io servers in Singapore. We store only the link to your profile photo, not the photo itself; it is shown by loading it from Google's or Facebook's servers. Google and Facebook handle the sign-in itself, under <a href="https://policies.google.com/privacy">Google's Privacy Policy</a> and <a href="https://www.facebook.com/privacy/policy/">Meta's Privacy Policy</a>. Your Strava data is also covered by <a href="https://www.strava.com/legal/privacy">Strava's Privacy Policy</a>.</p>
@@ -44,13 +44,13 @@
     <h2>Chúng tôi lưu những gì</h2>
     <ul>
       <li>Khi bạn đăng nhập bằng Google hoặc Facebook: mã của tài khoản đó, tên, địa chỉ email của bạn (Facebook có thể không chia sẻ email) và liên kết tới ảnh đại diện. Những thông tin này được cập nhật mỗi lần bạn đăng nhập. Chúng tôi không nhận mật khẩu của bạn, và không yêu cầu danh bạ.</li>
-      <li id="strava-vi">Khi bạn kết nối Strava: mã vận động viên Strava của bạn, các quyền bạn đã cấp, và mã truy cập (token) mà Strava cấp cho Bap, được lưu ở dạng mã hóa. Bap xin quyền xem tất cả hoạt động của bạn, kể cả hoạt động riêng tư, và không bao giờ đăng hay thay đổi gì trên tài khoản Strava của bạn. Hoạt động được đọc từ Strava khi bạn xem và chỉ được giữ tối đa 48 giờ để trang tải nhanh hơn; chúng không được lưu lâu dài.</li>
+      <li id="strava-vi">Khi bạn kết nối Strava: mã vận động viên Strava của bạn, các quyền bạn đã cấp, và mã truy cập (token) mà Strava cấp cho Bap, được lưu ở dạng mã hóa. Bap xin quyền xem tất cả hoạt động của bạn, kể cả hoạt động riêng tư, và không bao giờ đăng hay thay đổi gì trên tài khoản Strava của bạn. Bap đọc hoạt động từ Strava để hiển thị cho bạn. Bap có thể giữ một bản sao tạm thời để trang tải nhanh hơn, nhưng không lưu lâu dài.</li>
       <li>Với mỗi phiên đăng nhập: địa chỉ IP và trình duyệt (user agent) đã dùng, được giữ đến khi bạn đăng xuất.</li>
       <li>Một cookie để giữ bạn ở trạng thái đăng nhập. Không có cookie phân tích, quảng cáo hay theo dõi.</li>
     </ul>
 
     <h2>Chúng tôi dùng dữ liệu để làm gì</h2>
-    <p>Chỉ để đăng nhập cho bạn và hiển thị tài khoản cùng các hoạt động của chính bạn. Không ai khác xem được hoạt động Strava của bạn trên Bap. Chúng tôi không bán, không chia sẻ dữ liệu của bạn với bất kỳ ai, không hiển thị quảng cáo và không đưa dữ liệu của bạn, kể cả dữ liệu từ Strava, vào các mô hình AI.</p>
+    <p>Chỉ để đăng nhập cho bạn và hiển thị tài khoản cùng các hoạt động của chính bạn. Không ai khác xem được hoạt động Strava của bạn trên Bap. Chúng tôi không bán, không chia sẻ dữ liệu của bạn với bất kỳ ai, không hiển thị quảng cáo và không dùng dữ liệu để huấn luyện mô hình AI. Dữ liệu Strava của bạn không bao giờ được dùng với AI.</p>
 
     <h2>Dữ liệu được lưu ở đâu</h2>
     <p>Trong cơ sở dữ liệu trên máy chủ Fly.io tại Singapore. Chúng tôi chỉ lưu liên kết tới ảnh đại diện chứ không lưu chính bức ảnh; ảnh được hiển thị bằng cách tải từ máy chủ của Google hoặc Facebook. Việc đăng nhập do Google và Facebook xử lý, theo <a href="https://policies.google.com/privacy?hl=vi">Chính sách quyền riêng tư của Google</a> và <a href="https://www.facebook.com/privacy/policy/">Chính sách quyền riêng tư của Meta</a>. Dữ liệu Strava của bạn còn tuân theo <a href="https://www.strava.com/legal/privacy">Chính sách quyền riêng tư của Strava</a>.</p>
