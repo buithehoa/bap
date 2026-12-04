@@ -102,30 +102,27 @@ In production, they're Fly secrets (the leading space keeps the command out of s
 
 ### Strava
 
-Strava isn't a way to sign in. After signing in with Google or Facebook, a user must connect Strava (Garmin later) before anything else works: until they do, every page sends them to `/connect`. That gate, and the Strava button, stay off until `STRAVA_CLIENT_ID` and `STRAVA_CLIENT_SECRET` are both set. The Strava strategy is `lib/omniauth/strategies/strava.rb`, and connections are stored in the `connections` table with their tokens encrypted (Active Record encryption, keys in `config/credentials.yml.enc`).
+Strava isn't a way to sign in: signed-in users must connect it before anything else works. Connecting stays off until `STRAVA_CLIENT_ID` and `STRAVA_CLIENT_SECRET` are both set.
 
 1. At [strava.com/settings/api](https://www.strava.com/settings/api), create the API application. Set:
    - **Website:** `https://bap.fly.dev`
    - **Authorization Callback Domain:** `bap.fly.dev`. Strava always allows `localhost` and `127.0.0.1` too, so the same app works locally.
-2. Check **Athlete Capacity** on that page: it limits how many athletes can connect. Bap's is 10.
-3. Put the **Client ID** and **Client Secret** in `.env` for local development:
+2. Put the **Client ID** and **Client Secret** in `.env` for local development:
 
    ```
    STRAVA_CLIENT_ID=12345
    STRAVA_CLIENT_SECRET=xxxx
    ```
 
-4. In production, set the Fly secrets (the leading space keeps the command out of shell history). From then on, every signed-in user without a connection is sent to `/connect`:
+3. In production, set the Fly secrets (the leading space keeps the command out of shell history):
 
    ```bash
     fly secrets set -a bap STRAVA_CLIENT_ID='…' STRAVA_CLIENT_SECRET='…'   # restarts the machine and turns the gate on
    ```
 
-Bap asks for `read,activity:read_all` and refuses a connection if the athlete unticks private activities. A Strava athlete can be connected to only one Bap account. **Disconnect Strava** on the dashboard (for testing, for now) revokes Bap's access on Strava (`POST /oauth/revoke`) and deletes the connection, even if Strava doesn't confirm. The button and the "Powered by Strava" logo in `app/assets/images/strava/` are Strava's official assets; don't restyle them.
-
 ### Tests
 
-Tests don't need any of these credentials, because they fake the providers with OmniAuth test mode (`mock_google_auth`, `mock_facebook_auth` and `mock_strava_auth` in `test/test_helpers/omniauth_test_helper.rb`). They use fixed Active Record encryption keys from `config/environments/test.rb`, so they don't need `config/master.key` either.
+Tests don't need any of these credentials, because they fake the providers with OmniAuth test mode (`mock_google_auth`, `mock_facebook_auth` and `mock_strava_auth` in `test/test_helpers/omniauth_test_helper.rb`).
 
 ## Deploying to Fly.io
 
