@@ -13,9 +13,15 @@
       <%= image_tag "strava/connect_with_strava_orange.svg", alt: "Connect with Strava", width: 237, height: 48 %>
     <% end %>
 
-    <button type="button" disabled id="garmin-coming-soon"
-            class="inline-flex h-12 w-[237px] items-center justify-center gap-2 rounded-md border border-dashed border-gray-300 bg-gray-50 text-sm font-medium text-gray-400 cursor-not-allowed">
-      Garmin · coming soon 🌽
+    <%# Garmin's API brand guidelines: show the Garmin Connect app tile (unaltered, at least 88px tall) and
+        the full app name. Garmin isn't integrated yet, so the button is disabled. %>
+    <button type="button" disabled id="garmin-coming-soon" aria-label="Garmin Connect, coming soon"
+            class="inline-flex items-center gap-4 rounded-lg border border-dashed border-gray-300 bg-gray-50 p-2 pr-5 text-left cursor-not-allowed">
+      <%= image_tag "garmin/garmin_connect_tile.png", alt: "", width: 88, height: 88 %>
+      <span>
+        <span class="block font-semibold text-gray-500">Garmin Connect™</span>
+        <span class="block text-sm text-gray-400">Coming soon 🌽</span>
+      </span>
     </button>
   </div>
 

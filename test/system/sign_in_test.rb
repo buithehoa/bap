@@ -18,7 +18,7 @@ class SignInTest < ApplicationSystemTestCase
     visit root_path
     click_on "Continue with Facebook"
     assert_current_path connect_path
-    assert_button "Garmin · coming soon 🌽", disabled: true
+    assert_selector "button#garmin-coming-soon[disabled]", text: "Garmin Connect™"
     find("button img[alt='Connect with Strava']").click
     assert_current_path dashboard_path
     assert_text "Sys FB"
