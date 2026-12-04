@@ -12,6 +12,9 @@ class WeeklySummary
     "Hike" => %w[ Hike ],
     "Row" => %w[ Rowing VirtualRow ]
   }.freeze
+  # These rows always come first, in this order; the rest follow by name.
+  LEADING = %w[ Swim Ride Run ].freeze
+
   GROUP_OF = GROUPS.flat_map { |group, types| types.map { |type| [ type, group ] } }.to_h.freeze
 
   # Shown as distance; every other known type is shown as moving time.
@@ -38,7 +41,7 @@ class WeeklySummary
     @week_start = now.beginning_of_week(:monday)
   end
 
-  # Rows ordered by moving time, longest first. Raises StravaApi::Error (nothing cached) if Strava fails.
+  # Swim, Ride, Run first, then the rest by name. Raises StravaApi::Error (nothing cached) if Strava fails.
   def rows
     Rails.cache.fetch(cache_key, expires_in: CACHE_FOR) { totals }.map { |attrs| Row.new(**attrs) }
   end
@@ -60,7 +63,7 @@ class WeeklySummary
         .select { |a| started_this_week?(a) }
         .group_by { |a| group_name(a) }
         .map { |name, group| total(name, group) }
-        .sort_by { |row| [ -row[:moving_time_s], row[:name] ] }
+        .sort_by { |row| [ LEADING.index(row[:name]) || LEADING.size, row[:name] ] }
     end
 
     # Strava filters on start time already; this guards the week's first second.

@@ -39,8 +39,8 @@ class WeeklySummaryTest < ActiveSupport::TestCase
       strava_activity("Yoga", distance: 150, moving_time: 1_800) # stray GPS on a time-only type
     ])
 
-    assert_equal [ "Run", "Ride", "Weight Training", "Yoga" ], rows.map(&:name)
-    run = rows.first
+    assert_equal [ "Ride", "Run", "Weight Training", "Yoga" ], rows.map(&:name)
+    run = rows.find { |r| r.name == "Run" }
     assert_equal [ 27_345.0, 9_900, true ], [ run.distance_m, run.moving_time_s, run.show_distance? ]
     assert_not rows.find { |r| r.name == "Yoga" }.show_distance?
     assert_not rows.find { |r| r.name == "Weight Training" }.show_distance?
@@ -55,6 +55,18 @@ class WeeklySummaryTest < ActiveSupport::TestCase
     rows = rows_for([ strava_activity("Run", distance: 1_000, start_date: Time.zone.local(2026, 11, 29, 23, 59)),
                       strava_activity("Run", distance: 2_000, start_date: Time.zone.local(2026, 11, 30, 0, 0)) ])
     assert_equal 2_000.0, rows.sole.distance_m
+  end
+
+  test "Swim, Ride and Run come first in that order, then the rest by name" do
+    rows = rows_for([
+      strava_activity("Yoga", moving_time: 9_000),
+      strava_activity("Run", distance: 1_000, moving_time: 300),
+      strava_activity("Hike", distance: 9_000, moving_time: 8_000),
+      strava_activity("Swim", distance: 500, moving_time: 600),
+      strava_activity("WeightTraining", moving_time: 3_600),
+      strava_activity("VirtualRide", distance: 30_000, moving_time: 3_000)
+    ])
+    assert_equal [ "Swim", "Ride", "Run", "Hike", "Weight Training", "Yoga" ], rows.map(&:name)
   end
 
   test "an empty week has no rows" do
