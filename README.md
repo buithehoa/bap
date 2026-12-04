@@ -121,7 +121,7 @@ Strava isn't a way to sign in. After signing in with Google or Facebook, a user 
     fly secrets set -a bap STRAVA_CLIENT_ID='…' STRAVA_CLIENT_SECRET='…'   # restarts the machine and turns the gate on
    ```
 
-Bap asks for `read,activity:read_all` and refuses a connection if the athlete unticks private activities. A Strava athlete can be connected to only one Bap account. **Disconnect Strava** on the dashboard (for testing, for now) revokes Bap's access on Strava (`POST /oauth/revoke`) and deletes the connection. The button and the "Powered by Strava" logo in `app/assets/images/strava/` are Strava's official assets; don't restyle them.
+Bap asks for `read,activity:read_all` and refuses a connection if the athlete unticks private activities. A Strava athlete can be connected to only one Bap account. **Disconnect Strava** on the dashboard (for testing, for now) revokes Bap's access on Strava (`POST /oauth/revoke`) and deletes the connection, even if Strava doesn't confirm. The button and the "Powered by Strava" logo in `app/assets/images/strava/` are Strava's official assets; don't restyle them.
 
 ### Tests
 
