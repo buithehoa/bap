@@ -1,0 +1,28 @@
+require "application_system_test_case"
+
+class GoalsTest < ApplicationSystemTestCase
+  test "user adds, edits and deletes a goal and sees progress on the dashboard" do
+    stub_strava(:activities, [ strava_activity("Run", distance: 9_200) ])
+    mock_google_auth(uid: users(:one).uid, email: users(:one).email_address)
+    visit root_path
+    click_on "Sign in with Google"
+    click_on "Set Goals"
+
+    select "Run (km)", from: "Activity"
+    fill_in "Target", with: "15"
+    click_on "Add"
+    assert_text "Run goal saved."
+
+    find("a[aria-label='Edit Run goal']").click
+    fill_in "Target", with: "12,5"
+    click_on "Save"
+    assert_text "12.5 km"
+
+    click_on "← Dashboard"
+    assert_text "9.2 / 12.5 km"
+
+    click_on "Set Goals"
+    accept_confirm { find("button[aria-label='Delete Run goal']").click }
+    assert_text "No goals yet this week."
+  end
+end

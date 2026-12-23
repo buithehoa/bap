@@ -1,0 +1,13 @@
+<% content_for :title, "Edit goal · Bap" %>
+
+<div class="w-full max-w-xl">
+  <h1 class="font-bold text-3xl">Edit goal</h1>
+  <p class="mt-1 text-gray-600"><%= format_period(@goal.period) %></p>
+
+  <% taken = Current.user.goals.for_period(@goal.period).where.not(id: @goal.id).pluck(:activity) %>
+  <div class="mt-6">
+    <%= render "form", goal: @goal, activities: Goal::ACTIVITIES - taken, submit: "Save" %>
+  </div>
+
+  <p class="mt-10"><%= link_to "Cancel", goals_path, class: "text-gray-600 underline underline-offset-2 hover:text-gray-900" %></p>
+</div>

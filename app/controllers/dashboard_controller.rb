@@ -7,7 +7,8 @@ class DashboardController < ApplicationController
     return unless @strava
 
     @summary = WeeklySummary.new(@strava)
-    @rows = @summary.rows
+    goals = Current.user.goals.for_period(@summary.week_start.to_date.all_week(:monday))
+    @lines = GoalProgress.lines(@summary.rows, goals)
   rescue StravaApi::Unauthorized
     @strava.destroy!
     redirect_to connect_path, alert: "Strava access was removed. Connect Strava again."

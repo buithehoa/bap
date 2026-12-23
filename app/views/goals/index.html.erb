@@ -1,0 +1,38 @@
+<% content_for :title, "Goals · Bap" %>
+
+<div class="w-full max-w-xl">
+  <%= render "shared/flash", css: "mb-4" %>
+
+  <h1 class="font-bold text-3xl">Goals</h1>
+  <p id="goal-period" class="mt-1 text-gray-600"><%= format_period(@period) %></p>
+
+  <% if @goals.empty? %>
+    <p id="no-goals" class="mt-6 text-gray-700">No goals yet this week. Add your first one. 🌽</p>
+  <% else %>
+    <ul class="mt-6 divide-y divide-gray-100 rounded-lg border border-gray-200">
+      <% @goals.each do |goal| %>
+        <li id="<%= dom_id(goal) %>" class="goal flex items-center gap-4 px-4 py-3">
+          <span class="flex-1 font-medium"><%= goal.activity %></span>
+          <span class="tabular-nums"><%= format_target(goal) %></span>
+          <%= link_to "Edit", edit_goal_path(goal), aria: { label: "Edit #{goal.activity} goal" },
+                class: "text-sm text-gray-600 underline underline-offset-2 hover:text-gray-900" %>
+          <%= button_to "Delete", goal_path(goal), method: :delete, aria: { label: "Delete #{goal.activity} goal" },
+                form: { data: { turbo_confirm: "Delete the #{goal.activity} goal?" } },
+                class: "text-sm text-red-700 underline underline-offset-2 hover:text-red-900 cursor-pointer" %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <section id="add-goal" class="mt-8">
+    <% remaining = Goal::ACTIVITIES - @goals.map(&:activity) %>
+    <% if remaining.any? %>
+      <h2 class="font-semibold text-xl">Add a goal</h2>
+      <%= render "form", goal: @goal, activities: remaining, submit: "Add" %>
+    <% else %>
+      <p class="text-gray-700">Every activity has a goal this week.</p>
+    <% end %>
+  </section>
+
+  <p class="mt-10"><%= link_to "← Dashboard", dashboard_path, class: "text-gray-600 underline underline-offset-2 hover:text-gray-900" %></p>
+</div>
