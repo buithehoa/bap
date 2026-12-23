@@ -14,6 +14,7 @@ class GoalsTest < ApplicationSystemTestCase
     assert_text "Run goal saved."
 
     find("a[aria-label='Edit Run goal']").click
+    assert_selector "h1", text: "Edit goal" # both pages have a Target field
     fill_in "Target", with: "12,5"
     click_on "Save"
     assert_text "12.5 km"
