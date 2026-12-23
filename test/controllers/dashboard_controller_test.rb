@@ -15,7 +15,7 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
     assert_select "#account-name", "User One"
     assert_select "#account-email", "Signed in as one@example.com"
     assert_select "form[action=?] input[name=_method][value=delete]", session_path
-    assert_select "form[action=?] button", session_path, text: "Sign out"
+    assert_select "form[action=?] button", session_path, text: "Log Out"
   end
 
   test "shows the provider when a facebook user has no email" do
@@ -41,7 +41,7 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
     assert_select "#this-week h2", "This week"
     assert_select "#this-week li.activity-total", 2
     assert_select "#this-week li.activity-total", text: /Run\s*12.4 km/
-    assert_select "#this-week li.activity-total", text: /Weight Training\s*1h 30m/
+    assert_select "#this-week li.activity-total", text: /Strength\s*1h 30m/
     assert_select "form[action=?] button", refresh_dashboard_path, text: "Refresh"
   end
 
@@ -78,5 +78,40 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
   ensure
     WeeklySummary.alias_method(:expire, :original_expire)
     WeeklySummary.remove_method(:original_expire)
+  end
+
+  test "shows progress for goals, including ones not started" do
+    { "Run" => 15, "Swim" => 3, "Strength" => 1.5 }.each { |activity, target| add_goal(activity, target) }
+    stub_strava(:activities, [ strava_activity("Run", distance: 9_200), strava_activity("Ride", distance: 20_000),
+                               strava_activity("WeightTraining", moving_time: 7_200) ])
+    sign_in_as users(:one)
+    get dashboard_path
+    lines = css_select("#this-week li.activity-total").map { |li| li.text.squish }
+    assert_equal [ "Swim 0 / 3 km", "Ride 20.0 km", "Run 9.2 / 15 km", "Strength 🌽 2h 00m / 1.5 h" ], lines
+    assert_select "progress", 3
+    assert_select "progress[aria-label='Run goal'][value='9200'][max='15000']"
+    assert_select "progress[aria-label='Strength goal'][value='5400'][max='5400']"
+  end
+
+  test "goals show on a week without activities, but not other weeks' or other people's" do
+    add_goal("Yoga", 2)
+    add_goal("Run", 10, period: Goal.current_period.begin.prev_week.all_week)
+    add_goal("Swim", 3, user: users(:two))
+    sign_in_as users(:one)
+    get dashboard_path
+    assert_select "#no-activities", count: 0
+    assert_equal [ "Yoga 0m / 2 h" ], css_select("li.activity-total").map { |li| li.text.squish }
+  end
+
+  test "buttons are Set Goals, Disconnect Strava, Log Out, in that order" do
+    sign_in_as users(:one)
+    get dashboard_path
+    assert_select "a[href=?]", goals_path, text: "Set Goals"
+    positions = [ "Set Goals", "Disconnect Strava</button>", "Log Out" ].map { |label| response.body.index(label) }
+    assert_equal positions.compact.sort, positions
+  end
+
+  def add_goal(activity, target, user: users(:one), period: Goal.current_period)
+    user.goals.create!(activity: activity, target: target, starts_on: period.begin, ends_on: period.end)
   end
 end

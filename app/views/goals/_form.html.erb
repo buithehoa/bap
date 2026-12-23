@@ -1,0 +1,21 @@
+<%# locals: (goal:, activities:, submit:) %>
+<%= form_with model: goal, class: "mt-3" do |form| %>
+  <% if goal.errors.any? %>
+    <p id="goal-errors" role="alert" class="mb-3 rounded-lg bg-red-50 px-3 py-2 font-medium text-red-700"><%= goal.errors.full_messages.to_sentence %>.</p>
+  <% end %>
+  <div class="flex flex-wrap items-end gap-3">
+    <div>
+      <%= form.label :activity, class: "block text-sm text-gray-600" %>
+      <%= form.select :activity, activities.map { |activity| [ "#{activity} (#{goal_unit_name(activity)})", activity ] }, {},
+            class: "mt-1 h-11 rounded-md border border-gray-300 bg-white px-3" %>
+    </div>
+    <div>
+      <%= form.label :target, class: "block text-sm text-gray-600" %>
+      <%# Text, not number: some browsers refuse "1,5" in number fields. %>
+      <%= form.text_field :target, value: goal.errors.any? ? goal.target_before_type_cast : (goal.target && goal_number(goal.target)),
+            inputmode: "decimal", autocomplete: "off", required: true, placeholder: "15",
+            class: "mt-1 h-11 w-20 rounded-md border border-gray-300 px-3" %>
+    </div>
+    <%= form.submit submit, class: "h-11 rounded-md bg-amber-400 px-4 font-medium hover:bg-amber-500 cursor-pointer" %>
+  </div>
+<% end %>

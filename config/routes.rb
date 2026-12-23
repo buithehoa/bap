@@ -12,6 +12,7 @@ Rails.application.routes.draw do
 
   get "dashboard" => "dashboard#show"
   post "dashboard/refresh" => "dashboard#refresh", as: :refresh_dashboard
+  resources :goals, only: %i[ index create edit update destroy ]
   get "privacy" => "privacy#show"
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 

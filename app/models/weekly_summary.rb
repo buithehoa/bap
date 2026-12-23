@@ -10,7 +10,8 @@ class WeeklySummary
     "Swim" => %w[ Swim ],
     "Walk" => %w[ Walk ],
     "Hike" => %w[ Hike ],
-    "Row" => %w[ Rowing VirtualRow ]
+    "Row" => %w[ Rowing VirtualRow ],
+    "Strength" => %w[ WeightTraining ]
   }.freeze
   # These rows always come first, in this order; the rest follow by name.
   LEADING = %w[ Swim Ride Run ].freeze
@@ -18,7 +19,7 @@ class WeeklySummary
   GROUP_OF = GROUPS.flat_map { |group, types| types.map { |type| [ type, group ] } }.to_h.freeze
 
   # Shown as distance; every other known type is shown as moving time.
-  DISTANCE_GROUPS = (GROUPS.keys + %w[
+  DISTANCE_GROUPS = (GROUPS.keys - %w[ Strength ] + %w[
     AlpineSki BackcountrySki NordicSki RollerSki Snowshoe Canoeing Kayaking StandUpPaddling
     InlineSkate IceSkate Skateboard Wheelchair Sail Kitesurf Windsurf
   ]).freeze
@@ -31,6 +32,11 @@ class WeeklySummary
 
   Row = Data.define(:name, :distance_m, :moving_time_s, :show_distance) do
     alias_method :show_distance?, :show_distance
+  end
+
+  # Swim, Ride, Run first, then the rest by name.
+  def self.sort_key(name)
+    [ LEADING.index(name) || LEADING.size, name ]
   end
 
   attr_reader :connection, :week_start, :now
@@ -63,7 +69,7 @@ class WeeklySummary
         .select { |a| started_this_week?(a) }
         .group_by { |a| group_name(a) }
         .map { |name, group| total(name, group) }
-        .sort_by { |row| [ LEADING.index(row[:name]) || LEADING.size, row[:name] ] }
+        .sort_by { |row| self.class.sort_key(row[:name]) }
     end
 
     # Strava filters on start time already; this guards the week's first second.

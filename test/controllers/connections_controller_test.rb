@@ -23,7 +23,7 @@ class ConnectionsControllerTest < ActionDispatch::IntegrationTest
     assert_select "form[action=?][method=post][data-turbo=false] button img[alt=?][src*=?]", "/auth/strava", "Connect with Strava", "connect_with_strava_orange"
     assert_select "button#garmin-coming-soon[disabled]", text: /Garmin Connect™/
     assert_select "button#garmin-coming-soon img[src*=?][height=88]", "garmin_connect_tile"
-    assert_select "form[action=?] button", session_path, text: "Sign out"
+    assert_select "form[action=?] button", session_path, text: "Log Out"
   end
 
   test "a user without a connection can still sign out and read the privacy policy" do
@@ -153,7 +153,7 @@ class ConnectionsControllerTest < ActionDispatch::IntegrationTest
     yield revoked
   end
 
-  test "the dashboard has a Disconnect Strava button next to Sign out" do
+  test "the dashboard has a Disconnect Strava button next to Log Out" do
     sign_in_as users(:one)
     get dashboard_path
     assert_select "form[action=?] input[name=_method][value=delete]", connection_path("strava")

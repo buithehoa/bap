@@ -39,11 +39,11 @@ class WeeklySummaryTest < ActiveSupport::TestCase
       strava_activity("Yoga", distance: 150, moving_time: 1_800) # stray GPS on a time-only type
     ])
 
-    assert_equal [ "Ride", "Run", "Weight Training", "Yoga" ], rows.map(&:name)
+    assert_equal [ "Ride", "Run", "Strength", "Yoga" ], rows.map(&:name)
     run = rows.find { |r| r.name == "Run" }
     assert_equal [ 27_345.0, 9_900, true ], [ run.distance_m, run.moving_time_s, run.show_distance? ]
     assert_not rows.find { |r| r.name == "Yoga" }.show_distance?
-    assert_not rows.find { |r| r.name == "Weight Training" }.show_distance?
+    assert_not rows.find { |r| r.name == "Strength" }.show_distance?
   end
 
   test "a sport type Strava adds later gets its own row, shown by distance only if it has any" do
@@ -66,7 +66,7 @@ class WeeklySummaryTest < ActiveSupport::TestCase
       strava_activity("WeightTraining", moving_time: 3_600),
       strava_activity("VirtualRide", distance: 30_000, moving_time: 3_000)
     ])
-    assert_equal [ "Swim", "Ride", "Run", "Hike", "Weight Training", "Yoga" ], rows.map(&:name)
+    assert_equal [ "Swim", "Ride", "Run", "Hike", "Strength", "Yoga" ], rows.map(&:name)
   end
 
   test "an empty week has no rows" do

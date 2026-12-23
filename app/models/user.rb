@@ -4,6 +4,7 @@ class User < ApplicationRecord
 
   has_many :sessions, dependent: :destroy
   has_many :connections, dependent: :destroy
+  has_many :goals, dependent: :destroy
 
   normalizes :email_address, with: ->(e) { e.strip.downcase }
 

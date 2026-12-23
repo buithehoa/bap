@@ -7,7 +7,7 @@ class SignInTest < ApplicationSystemTestCase
     click_on "Sign in with Google"
     assert_current_path dashboard_path
     assert_text "Signed in as one@example.com"
-    click_on "Sign out"
+    click_on "Log Out"
     assert_current_path root_path
     assert_button "Sign in with Google"
   end

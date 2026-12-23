@@ -1,0 +1,98 @@
+require "test_helper"
+
+class GoalsControllerTest < ActionDispatch::IntegrationTest
+  setup do
+    travel_to Time.zone.local(2026, 12, 23, 10, 0)
+    sign_in_as users(:one)
+    @goal = goal_for(users(:one), "Run", 15)
+  end
+
+  def goal_for(user, activity, target)
+    user.goals.create!(activity: activity, target: target, starts_on: "2026-12-21", ends_on: "2026-12-27")
+  end
+
+  test "requires signing in and a connection" do
+    sign_out
+    get goals_path
+    assert_redirected_to root_path
+    sign_in_as users(:not_connected)
+    get goals_path
+    assert_redirected_to connect_path
+  end
+
+  test "lists the week's goals without calling Strava" do
+    stub_strava(:activities) { |*, **| flunk "called Strava" }
+    goal_for(users(:one), "Swim", 1.5)
+    goal_for(users(:two), "Yoga", 2)
+    get goals_path
+    assert_select "#goal-period", "Mon 21 Dec – Sun 27 Dec"
+    assert_equal [ "Swim 1.5 km", "Run 15 km" ], css_select("li.goal").map { |li| li.text.squish.delete_suffix(" Edit Delete") }
+    assert_equal [ "Ride (km)", "Strength (hours)", "Yoga (hours)" ], css_select("option").map(&:text)
+  end
+
+  test "a new week starts empty and keeps last week's goals" do
+    travel_to Time.zone.local(2026, 12, 28, 3, 0) # still Sunday in UTC
+    get goals_path
+    assert_select "#goal-period", "Mon 28 Dec – Sun 3 Jan"
+    assert_select "#no-goals"
+    assert Goal.exists?(@goal.id)
+  end
+
+  test "adds a goal to the current week, ignoring any user or dates sent" do
+    assert_difference("users(:one).goals.count", 1) do
+      post goals_path, params: { goal: { activity: "Strength", target: "4,5", user_id: users(:two).id, starts_on: "2020-01-01" } }
+    end
+    assert_redirected_to goals_path
+    assert_equal "Strength goal saved.", flash[:notice]
+    goal = Goal.find_by!(activity: "Strength")
+    assert_equal [ 4.5, Date.new(2026, 12, 21), Date.new(2026, 12, 27) ], [ goal.target, goal.starts_on, goal.ends_on ]
+  end
+
+  test "an invalid goal shows why and keeps what was typed" do
+    assert_no_difference("Goal.count") { post goals_path, params: { goal: { activity: "Yoga", target: "abc" } } }
+    assert_response :unprocessable_entity
+    assert_select "#goal-errors", "Target is not a number."
+    assert_select "input[name='goal[target]'][value=abc]"
+    assert_select "option[selected][value=Yoga]"
+  end
+
+  test "a second goal for the same activity is refused" do
+    assert_no_difference("Goal.count") { post goals_path, params: { goal: { activity: "Run", target: "5" } } }
+    assert_select "#goal-errors", "Activity already has a goal this week."
+  end
+
+  test "edits a goal" do
+    get edit_goal_path(@goal)
+    assert_select "input[name='goal[target]'][value='15']"
+    patch goal_path(@goal), params: { goal: { activity: "Run", target: "20" } }
+    assert_redirected_to goals_path
+    assert_equal 20, @goal.reload.target
+
+    patch goal_path(@goal), params: { goal: { activity: "Run", target: "0" } }
+    assert_response :unprocessable_entity
+    assert_select "#goal-errors", "Target must be greater than 0."
+    assert_equal 20, @goal.reload.target
+  end
+
+  test "deletes a goal" do
+    assert_difference("Goal.count", -1) { delete goal_path(@goal) }
+    assert_redirected_to goals_path
+  end
+
+  test "someone else's goal is not found" do
+    other = goal_for(users(:two), "Run", 5)
+    get edit_goal_path(other)
+    assert_response :not_found
+    patch goal_path(other), params: { goal: { target: "1" } }
+    assert_response :not_found
+    delete goal_path(other)
+    assert_response :not_found
+    assert_equal 5, other.reload.target
+  end
+
+  test "with a goal for every activity there is nothing left to add" do
+    (Goal::ACTIVITIES - [ "Run" ]).each { |activity| goal_for(users(:one), activity, 2) }
+    get goals_path
+    assert_select "#add-goal form", count: 0
+  end
+end

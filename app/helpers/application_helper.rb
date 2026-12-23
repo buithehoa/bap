@@ -10,6 +10,34 @@ module ApplicationHelper
     hours.zero? ? "#{minutes}m" : "#{hours}h #{minutes.to_s.rjust(2, "0")}m"
   end
 
+  # Dates → "Mon 21 Dec – Sun 27 Dec"
+  def format_period(period)
+    [ period.begin, period.end ].map { |date| date.strftime("%a %-d %b") }.join(" – ")
+  end
+
+  # 15.0 → "15", 1.5 → "1.5"
+  def goal_number(number)
+    number_with_precision(number, precision: 2, strip_insignificant_zeros: true)
+  end
+
+  # "15 km", "1.5 h"
+  def format_target(goal)
+    "#{goal_number(goal.target)} #{goal.unit}"
+  end
+
+  def goal_unit_name(activity)
+    Goal::UNITS.fetch(activity) == "km" ? "km" : "hours"
+  end
+
+  # A dashboard line: "9.2 / 15 km", "1h 30m / 4 h", or just the total without a goal.
+  def format_progress(line)
+    done = line.row.show_distance? ? format_distance(line.amount) : format_duration(line.amount)
+    return done unless line.goal
+
+    done = number_with_precision(line.amount / 1000.0, precision: 1, strip_insignificant_zeros: true) if line.goal.distance?
+    "#{done} / #{format_target(line.goal)}"
+  end
+
   # Facebook Login is offered only when FACEBOOK_APP_ID is set (see config/initializers/omniauth.rb).
   def facebook_sign_in_enabled?
     Rails.configuration.x.sign_in_providers.include?("facebook")

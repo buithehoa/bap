@@ -30,18 +30,25 @@
         <h2 class="font-semibold text-xl">This week</h2>
         <%= button_to "Refresh", refresh_dashboard_path, class: "text-sm text-gray-600 underline underline-offset-2 hover:text-gray-900 cursor-pointer" %>
       </div>
-      <p class="text-sm text-gray-500"><%= @summary.week_start.strftime("%a %-d %b") %> – <%= @summary.week_start.end_of_week.strftime("%a %-d %b") %></p>
+      <p class="text-sm text-gray-500"><%= format_period(@summary.week_start.to_date.all_week(:monday)) %></p>
 
       <% if @strava_unavailable %>
         <p id="strava-unavailable" class="mt-4 text-gray-700">Couldn't reach Strava. Try again in a few minutes.</p>
-      <% elsif @rows.empty? %>
+      <% elsif @lines.empty? %>
         <p id="no-activities" class="mt-4 text-gray-700">No activities yet this week. 🌽</p>
       <% else %>
         <ul class="mt-4 divide-y divide-gray-100 rounded-lg border border-gray-200">
-          <% @rows.each do |row| %>
-            <li class="activity-total flex justify-between px-4 py-3">
-              <span class="font-medium"><%= row.name %></span>
-              <span class="tabular-nums"><%= row.show_distance? ? format_distance(row.distance_m) : format_duration(row.moving_time_s) %></span>
+          <% @lines.each do |line| %>
+            <li class="activity-total px-4 py-3">
+              <div class="flex justify-between gap-4">
+                <span class="font-medium"><%= line.name %><%= " 🌽" if line.reached? %></span>
+                <span class="tabular-nums"><%= format_progress(line) %></span>
+              </div>
+              <% if line.goal %>
+                <%= tag.progress value: [ line.amount, line.goal.target_amount ].min.to_i, max: line.goal.target_amount.to_i,
+                      aria: { label: "#{line.name} goal" },
+                      class: "mt-2 block h-2 w-full appearance-none overflow-hidden rounded-full border-0 bg-gray-100 [&::-webkit-progress-bar]:bg-gray-100 [&::-webkit-progress-value]:bg-amber-400 [&::-moz-progress-bar]:bg-amber-400" %>
+              <% end %>
             </li>
           <% end %>
         </ul>
@@ -50,14 +57,15 @@
   <% end %>
 
   <div class="mt-6 flex flex-wrap gap-3">
-    <%= button_to "Sign out", session_path, method: :delete,
-          class: "rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-200 font-medium cursor-pointer" %>
+    <%= link_to "Set Goals", goals_path, class: "rounded-md px-3.5 py-2.5 bg-amber-400 hover:bg-amber-500 font-medium" %>
     <% if @strava %>
       <%# For testing for now: revokes Bap's access on Strava and sends the user back to /connect. %>
       <%= button_to "Disconnect Strava", connection_path("strava"), method: :delete,
             form: { data: { turbo_confirm: "Disconnect Strava? Bap needs it to work, so you'll be asked to connect again." } },
             class: "rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-200 font-medium cursor-pointer" %>
     <% end %>
+    <%= button_to "Log Out", session_path, method: :delete,
+          class: "rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-200 font-medium cursor-pointer" %>
   </div>
 
   <% if @strava %>

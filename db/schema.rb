@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_04_090000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_090000) do
   create_table "connections", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "provider", null: false
@@ -23,6 +23,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_090000) do
     t.datetime "updated_at", null: false
     t.index ["provider", "uid"], name: "index_connections_on_provider_and_uid", unique: true
     t.index ["user_id", "provider"], name: "index_connections_on_user_id_and_provider", unique: true
+  end
+
+  create_table "goals", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.date "starts_on", null: false
+    t.date "ends_on", null: false
+    t.string "activity", null: false
+    t.decimal "target", precision: 6, scale: 2, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "starts_on", "ends_on", "activity"], name: "index_goals_on_user_id_and_starts_on_and_ends_on_and_activity", unique: true
   end
 
   create_table "sessions", force: :cascade do |t|
@@ -47,5 +58,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_04_090000) do
   end
 
   add_foreign_key "connections", "users"
+  add_foreign_key "goals", "users"
   add_foreign_key "sessions", "users"
 end

@@ -40,4 +40,10 @@ class PrivacyControllerTest < ActionDispatch::IntegrationTest
     assert_select "section[lang=vi] li#strava-vi", text: /Strava/
     assert_select "a[href=?]", "https://www.strava.com/settings/apps", count: 2
   end
+
+  test "privacy policy covers goals" do
+    get privacy_path
+    assert_select "section[lang=en] li#goals", text: /target/
+    assert_select "section[lang=vi] li#goals-vi", text: /mục tiêu/
+  end
 end
