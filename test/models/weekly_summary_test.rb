@@ -69,6 +69,13 @@ class WeeklySummaryTest < ActiveSupport::TestCase
     assert_equal [ "Swim", "Ride", "Run", "Hike", "Strength", "Yoga" ], rows.map(&:name)
   end
 
+  test "Strava types without an activity type keep their own rows" do
+    rows = rows_for([ strava_activity("Rowing", distance: 5_000), strava_activity("VirtualRow", distance: 3_000),
+                      strava_activity("Tennis", distance: 40, moving_time: 3_600) ])
+    assert_equal [ [ "Rowing", true ], [ "Tennis", false ], [ "Virtual Row", true ] ], rows.map { |r| [ r.name, r.show_distance? ] }
+    assert rows.all? { |r| r.activity_type.nil? }
+  end
+
   test "an empty week has no rows" do
     assert_empty rows_for([])
   end

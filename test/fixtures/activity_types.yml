@@ -1,0 +1,6 @@
+# The same rows as db/seeds.rb (ActivityTypeTest checks).
+run: { code: run, name: Run, unit: km }
+ride: { code: ride, name: Ride, unit: km }
+swim: { code: swim, name: Swim, unit: km }
+strength: { code: strength, name: Strength, unit: h }
+yoga: { code: yoga, name: Yoga, unit: h }

@@ -10,7 +10,17 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_090000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_23_130000) do
+  create_table "activity_types", force: :cascade do |t|
+    t.string "code", null: false
+    t.string "name", null: false
+    t.string "unit", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["code"], name: "index_activity_types_on_code", unique: true
+    t.index ["name"], name: "index_activity_types_on_name", unique: true
+  end
+
   create_table "connections", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "provider", null: false
@@ -29,11 +39,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_090000) do
     t.integer "user_id", null: false
     t.date "starts_on", null: false
     t.date "ends_on", null: false
-    t.string "activity", null: false
     t.decimal "target", precision: 6, scale: 2, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["user_id", "starts_on", "ends_on", "activity"], name: "index_goals_on_user_id_and_starts_on_and_ends_on_and_activity", unique: true
+    t.integer "activity_type_id", null: false
+    t.index ["activity_type_id"], name: "index_goals_on_activity_type_id"
+    t.index ["user_id", "starts_on", "ends_on", "activity_type_id"], name: "index_goals_on_user_period_and_activity_type", unique: true
+  end
+
+  create_table "provider_activity_types", force: :cascade do |t|
+    t.integer "activity_type_id", null: false
+    t.string "provider", null: false
+    t.string "provider_type", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["activity_type_id"], name: "index_provider_activity_types_on_activity_type_id"
+    t.index ["provider", "provider_type"], name: "index_provider_activity_types_on_provider_and_provider_type", unique: true
   end
 
   create_table "sessions", force: :cascade do |t|
@@ -58,6 +79,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_090000) do
   end
 
   add_foreign_key "connections", "users"
+  add_foreign_key "goals", "activity_types"
   add_foreign_key "goals", "users"
+  add_foreign_key "provider_activity_types", "activity_types"
   add_foreign_key "sessions", "users"
 end

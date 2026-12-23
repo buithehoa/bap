@@ -103,6 +103,16 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "Yoga 0m / 2 h" ], css_select("li.activity-total").map { |li| li.text.squish }
   end
 
+  test "renaming or regrouping an activity type keeps goals and totals together" do
+    add_goal("Strength", 4)
+    activity_types(:strength).update!(name: "Gym")
+    ProviderActivityType.create!(activity_type: activity_types(:strength), provider: "strava", provider_type: "Crossfit")
+    stub_strava(:activities, [ strava_activity("WeightTraining", moving_time: 3_600), strava_activity("Crossfit", moving_time: 1_800) ])
+    sign_in_as users(:one)
+    get dashboard_path
+    assert_equal [ "Gym 1h 30m / 4 h" ], css_select("li.activity-total").map { |li| li.text.squish }
+  end
+
   test "buttons are Set Goals, Disconnect Strava, Log Out, in that order" do
     sign_in_as users(:one)
     get dashboard_path
@@ -112,6 +122,6 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
   end
 
   def add_goal(activity, target, user: users(:one), period: Goal.current_period)
-    user.goals.create!(activity: activity, target: target, starts_on: period.begin, ends_on: period.end)
+    user.goals.create!(activity_type: ActivityType.find_by!(name: activity), target: target, starts_on: period.begin, ends_on: period.end)
   end
 end

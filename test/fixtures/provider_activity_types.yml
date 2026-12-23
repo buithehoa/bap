@@ -1,0 +1,10 @@
+<% { run: %w[ Run TrailRun VirtualRun ],
+     ride: %w[ Ride MountainBikeRide GravelRide EBikeRide EMountainBikeRide VirtualRide Velomobile Handcycle ],
+     swim: %w[ Swim ], strength: %w[ WeightTraining ], yoga: %w[ Yoga ] }.each do |activity_type, types| %>
+<% types.each do |type| %>
+strava_<%= type %>:
+  activity_type: <%= activity_type %>
+  provider: strava
+  provider_type: <%= type %>
+<% end %>
+<% end %>

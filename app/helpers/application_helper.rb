@@ -25,8 +25,9 @@ module ApplicationHelper
     "#{goal_number(goal.target)} #{goal.unit}"
   end
 
-  def goal_unit_name(activity)
-    Goal::UNITS.fetch(activity) == "km" ? "km" : "hours"
+  # "Run (km)", "Yoga (hours)"
+  def activity_type_label(activity_type)
+    "#{activity_type.name} (#{activity_type.distance? ? "km" : "hours"})"
   end
 
   # A dashboard line: "9.2 / 15 km", "1h 30m / 4 h", or just the total without a goal.

@@ -1,12 +1,12 @@
-<%# locals: (goal:, activities:, submit:) %>
+<%# locals: (goal:, activity_types:, submit:) %>
 <%= form_with model: goal, class: "mt-3" do |form| %>
   <% if goal.errors.any? %>
     <p id="goal-errors" role="alert" class="mb-3 rounded-lg bg-red-50 px-3 py-2 font-medium text-red-700"><%= goal.errors.full_messages.to_sentence %>.</p>
   <% end %>
   <div class="flex flex-wrap items-end gap-3">
     <div>
-      <%= form.label :activity, class: "block text-sm text-gray-600" %>
-      <%= form.select :activity, activities.map { |activity| [ "#{activity} (#{goal_unit_name(activity)})", activity ] }, {},
+      <%= form.label :activity_type_id, class: "block text-sm text-gray-600" %>
+      <%= form.select :activity_type_id, activity_types.map { |type| [ activity_type_label(type), type.id ] }, {},
             class: "mt-1 h-11 rounded-md border border-gray-300 bg-white px-3" %>
     </div>
     <div>

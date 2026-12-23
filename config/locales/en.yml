@@ -29,3 +29,8 @@
 
 en:
   hello: "Hello world"
+  activerecord:
+    attributes:
+      goal:
+        activity_type: Activity
+        activity_type_id: Activity

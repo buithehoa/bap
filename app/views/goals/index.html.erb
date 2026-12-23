@@ -12,12 +12,12 @@
     <ul class="mt-6 divide-y divide-gray-100 rounded-lg border border-gray-200">
       <% @goals.each do |goal| %>
         <li id="<%= dom_id(goal) %>" class="goal flex items-center gap-4 px-4 py-3">
-          <span class="flex-1 font-medium"><%= goal.activity %></span>
+          <span class="flex-1 font-medium"><%= goal.activity_type.name %></span>
           <span class="tabular-nums"><%= format_target(goal) %></span>
-          <%= link_to "Edit", edit_goal_path(goal), aria: { label: "Edit #{goal.activity} goal" },
+          <%= link_to "Edit", edit_goal_path(goal), aria: { label: "Edit #{goal.activity_type.name} goal" },
                 class: "text-sm text-gray-600 underline underline-offset-2 hover:text-gray-900" %>
-          <%= button_to "Delete", goal_path(goal), method: :delete, aria: { label: "Delete #{goal.activity} goal" },
-                form: { data: { turbo_confirm: "Delete the #{goal.activity} goal?" } },
+          <%= button_to "Delete", goal_path(goal), method: :delete, aria: { label: "Delete #{goal.activity_type.name} goal" },
+                form: { data: { turbo_confirm: "Delete the #{goal.activity_type.name} goal?" } },
                 class: "text-sm text-red-700 underline underline-offset-2 hover:text-red-900 cursor-pointer" %>
         </li>
       <% end %>
@@ -25,10 +25,10 @@
   <% end %>
 
   <section id="add-goal" class="mt-8">
-    <% remaining = Goal::ACTIVITIES - @goals.map(&:activity) %>
+    <% remaining = ActivityType.in_order - @goals.map(&:activity_type) %>
     <% if remaining.any? %>
       <h2 class="font-semibold text-xl">Add a goal</h2>
-      <%= render "form", goal: @goal, activities: remaining, submit: "Add" %>
+      <%= render "form", goal: @goal, activity_types: remaining, submit: "Add" %>
     <% else %>
       <p class="text-gray-700">Every activity has a goal this week.</p>
     <% end %>

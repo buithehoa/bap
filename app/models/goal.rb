@@ -1,17 +1,16 @@
-# A user's target for one activity over a period: "Run 15 km, Mon 21 – Sun 27 Dec".
-# The target is in the activity's unit (km or hours).
+# A user's target for one activity type over a period: "Run 15 km, Mon 21 – Sun 27 Dec".
+# The target is in the activity type's unit (km or hours).
 class Goal < ApplicationRecord
-  # Named after WeeklySummary's groups, which decide what counts toward each.
-  UNITS = { "Run" => "km", "Ride" => "km", "Swim" => "km", "Strength" => "h", "Yoga" => "h" }.freeze
-  ACTIVITIES = UNITS.keys.freeze
   MAX_TARGET = { "km" => 1_000, "h" => 7 * 24 }.freeze
 
   belongs_to :user
+  belongs_to :activity_type
 
-  scope :for_period, ->(period) { where(starts_on: period.begin, ends_on: period.end) }
+  delegate :unit, :distance?, to: :activity_type, allow_nil: true
 
-  validates :activity, inclusion: { in: ACTIVITIES, message: "isn't one Bap supports" }
-  validates :activity, uniqueness: { scope: %i[ user_id starts_on ends_on ], message: "already has a goal this week" }
+  scope :for_period, ->(period) { where(starts_on: period.begin, ends_on: period.end).includes(:activity_type) }
+
+  validates :activity_type_id, uniqueness: { scope: %i[ user_id starts_on ends_on ], message: "already has a goal this week" }
   validates :starts_on, presence: true
   validates :ends_on, comparison: { greater_than_or_equal_to: :starts_on }, if: :starts_on
   validates :target, numericality: { greater_than: 0, less_than_or_equal_to: ->(goal) { MAX_TARGET.fetch(goal.unit, 1_000) } }
@@ -28,14 +27,6 @@ class Goal < ApplicationRecord
 
   def period
     starts_on..ends_on
-  end
-
-  def unit
-    UNITS[activity]
-  end
-
-  def distance?
-    unit == "km"
   end
 
   # In meters or seconds, to compare with WeeklySummary's totals.

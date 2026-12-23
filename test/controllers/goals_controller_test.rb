@@ -8,7 +8,7 @@ class GoalsControllerTest < ActionDispatch::IntegrationTest
   end
 
   def goal_for(user, activity, target)
-    user.goals.create!(activity: activity, target: target, starts_on: "2026-12-21", ends_on: "2026-12-27")
+    user.goals.create!(activity_type: ActivityType.find_by!(name: activity), target: target, starts_on: "2026-12-21", ends_on: "2026-12-27")
   end
 
   test "requires signing in and a connection" do
@@ -40,35 +40,35 @@ class GoalsControllerTest < ActionDispatch::IntegrationTest
 
   test "adds a goal to the current week, ignoring any user or dates sent" do
     assert_difference("users(:one).goals.count", 1) do
-      post goals_path, params: { goal: { activity: "Strength", target: "4,5", user_id: users(:two).id, starts_on: "2020-01-01" } }
+      post goals_path, params: { goal: { activity_type_id: activity_types(:strength).id, target: "4,5", user_id: users(:two).id, starts_on: "2020-01-01" } }
     end
     assert_redirected_to goals_path
     assert_equal "Strength goal saved.", flash[:notice]
-    goal = Goal.find_by!(activity: "Strength")
+    goal = Goal.find_by!(activity_type: activity_types(:strength))
     assert_equal [ 4.5, Date.new(2026, 12, 21), Date.new(2026, 12, 27) ], [ goal.target, goal.starts_on, goal.ends_on ]
   end
 
   test "an invalid goal shows why and keeps what was typed" do
-    assert_no_difference("Goal.count") { post goals_path, params: { goal: { activity: "Yoga", target: "abc" } } }
+    assert_no_difference("Goal.count") { post goals_path, params: { goal: { activity_type_id: activity_types(:yoga).id, target: "abc" } } }
     assert_response :unprocessable_entity
     assert_select "#goal-errors", "Target is not a number."
     assert_select "input[name='goal[target]'][value=abc]"
-    assert_select "option[selected][value=Yoga]"
+    assert_select "option[selected]", "Yoga (hours)"
   end
 
   test "a second goal for the same activity is refused" do
-    assert_no_difference("Goal.count") { post goals_path, params: { goal: { activity: "Run", target: "5" } } }
+    assert_no_difference("Goal.count") { post goals_path, params: { goal: { activity_type_id: activity_types(:run).id, target: "5" } } }
     assert_select "#goal-errors", "Activity already has a goal this week."
   end
 
   test "edits a goal" do
     get edit_goal_path(@goal)
     assert_select "input[name='goal[target]'][value='15']"
-    patch goal_path(@goal), params: { goal: { activity: "Run", target: "20" } }
+    patch goal_path(@goal), params: { goal: { activity_type_id: activity_types(:run).id, target: "20" } }
     assert_redirected_to goals_path
     assert_equal 20, @goal.reload.target
 
-    patch goal_path(@goal), params: { goal: { activity: "Run", target: "0" } }
+    patch goal_path(@goal), params: { goal: { activity_type_id: activity_types(:run).id, target: "0" } }
     assert_response :unprocessable_entity
     assert_select "#goal-errors", "Target must be greater than 0."
     assert_equal 20, @goal.reload.target
@@ -91,7 +91,7 @@ class GoalsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "with a goal for every activity there is nothing left to add" do
-    (Goal::ACTIVITIES - [ "Run" ]).each { |activity| goal_for(users(:one), activity, 2) }
+    (ActivityType.pluck(:name) - [ "Run" ]).each { |activity| goal_for(users(:one), activity, 2) }
     get goals_path
     assert_select "#add-goal form", count: 0
   end

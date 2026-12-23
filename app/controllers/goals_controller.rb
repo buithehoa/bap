@@ -23,7 +23,7 @@ class GoalsController < ApplicationController
 
   def destroy
     @goal.destroy!
-    redirect_to goals_path, notice: "#{@goal.activity} goal deleted.", status: :see_other
+    redirect_to goals_path, notice: "#{@goal.activity_type.name} goal deleted.", status: :see_other
   end
 
   private
@@ -33,21 +33,21 @@ class GoalsController < ApplicationController
 
     def set_week
       @period = Goal.current_period
-      @goals = Goal.where(user: Current.user).for_period(@period).sort_by { |goal| WeeklySummary.sort_key(goal.activity) }
+      @goals = Goal.where(user: Current.user).for_period(@period).sort_by { |goal| goal.activity_type.sort_key }
     end
 
     def goal_params
-      params.expect(goal: [ :activity, :target ])
+      params.expect(goal: [ :activity_type_id, :target ])
     end
 
     def save_or_render(template)
       if @goal.save
-        redirect_to goals_path, notice: "#{@goal.activity} goal saved."
+        redirect_to goals_path, notice: "#{@goal.activity_type.name} goal saved."
       else
         set_week
         render template, status: :unprocessable_entity
       end
     rescue ActiveRecord::RecordNotUnique
-      redirect_to goals_path, alert: "#{@goal.activity} already has a goal this week."
+      redirect_to goals_path, alert: "#{@goal.activity_type.name} already has a goal this week."
     end
 end

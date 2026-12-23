@@ -1,9 +1,9 @@
 require "test_helper"
 
 class GoalTest < ActiveSupport::TestCase
-  def build(user: users(:one), activity: "Run", target: "15", **attrs)
+  def build(user: users(:one), type: :run, target: "15", **attrs)
     period = Goal.current_period
-    user.goals.new(activity: activity, target: target, starts_on: period.begin, ends_on: period.end, **attrs)
+    user.goals.new(activity_type: type && activity_types(type), target: target, starts_on: period.begin, ends_on: period.end, **attrs)
   end
 
   test "the current period is Monday to Sunday in Ho Chi Minh time" do
@@ -24,18 +24,18 @@ class GoalTest < ActiveSupport::TestCase
   test "refuses targets that aren't a sensible positive number" do
     [ "", "0", "-3", "0.001", "abc", "15km", "1000.01", "9999999" ].each { |input| assert_not build(target: input).valid?, input }
     assert build(target: "1000").valid?
-    assert build(activity: "Yoga", target: "168").valid?
-    assert_not build(activity: "Yoga", target: "169").valid?
+    assert build(type: :yoga, target: "168").valid?
+    assert_not build(type: :yoga, target: "169").valid?
   end
 
-  test "only supports the listed activities" do
-    [ "Hike", "", nil ].each { |activity| assert_not build(activity: activity).valid? }
+  test "needs an activity type" do
+    assert_equal [ "Activity must exist" ], build(type: nil).tap(&:validate).errors.full_messages
   end
 
   test "one goal per activity, user and period" do
     build.save!
     assert_equal [ "Activity already has a goal this week" ], build.tap(&:validate).errors.full_messages
-    assert build(activity: "Ride").valid?
+    assert build(type: :ride).valid?
     assert build(user: users(:two)).valid?
     assert build(starts_on: Goal.current_period.begin + 7, ends_on: Goal.current_period.end + 7).valid?
   end
@@ -45,12 +45,8 @@ class GoalTest < ActiveSupport::TestCase
   end
 
   test "targets in meters or seconds" do
-    assert_equal 1_500, build(activity: "Swim", target: "1.5").target_amount
-    assert_equal 5_400, build(activity: "Strength", target: "1.5").target_amount
-  end
-
-  test "every activity is one of the summary's names" do
-    assert_empty Goal::ACTIVITIES - WeeklySummary::GROUPS.keys - WeeklySummary::TIME_TYPES
+    assert_equal 1_500, build(type: :swim, target: "1.5").target_amount
+    assert_equal 5_400, build(type: :strength, target: "1.5").target_amount
   end
 
   test "goals go when the user is deleted, and stay when Strava is disconnected" do
