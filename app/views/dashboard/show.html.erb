@@ -45,9 +45,10 @@
                 <span class="tabular-nums"><%= format_progress(line) %></span>
               </div>
               <% if line.goal %>
+                <% bar_color = line.reached? ? "[&::-webkit-progress-value]:bg-green-500 [&::-moz-progress-bar]:bg-green-500" : "[&::-webkit-progress-value]:bg-amber-400 [&::-moz-progress-bar]:bg-amber-400" %>
                 <%= tag.progress value: [ line.amount, line.goal.target_amount ].min.to_i, max: line.goal.target_amount.to_i,
                       aria: { label: "#{line.name} goal" },
-                      class: "mt-2 block h-2 w-full appearance-none overflow-hidden rounded-full border-0 bg-gray-100 [&::-webkit-progress-bar]:bg-gray-100 [&::-webkit-progress-value]:bg-amber-400 [&::-moz-progress-bar]:bg-amber-400" %>
+                      class: "mt-2 block h-2 w-full appearance-none overflow-hidden rounded-full border-0 bg-gray-100 [&::-webkit-progress-bar]:bg-gray-100 #{bar_color}" %>
               <% end %>
             </li>
           <% end %>

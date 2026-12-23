@@ -91,6 +91,8 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
     assert_select "progress", 3
     assert_select "progress[aria-label='Run goal'][value='9200'][max='15000']"
     assert_select "progress[aria-label='Strength goal'][value='5400'][max='5400']"
+    assert_select "progress[class*='bg-green-500']", 1
+    assert_select "progress[aria-label='Strength goal'][class*='bg-green-500']"
   end
 
   test "goals show on a week without activities, but not other weeks' or other people's" do
