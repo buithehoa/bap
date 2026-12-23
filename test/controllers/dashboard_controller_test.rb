@@ -91,8 +91,17 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
     assert_select "progress", 3
     assert_select "progress[aria-label='Run goal'][value='9200'][max='15000']"
     assert_select "progress[aria-label='Strength goal'][value='5400'][max='5400']"
-    assert_select "progress[class*='bg-green-500']", 1
-    assert_select "progress[aria-label='Strength goal'][class*='bg-green-500']"
+  end
+
+  test "a goal's bar is yellow until the target is met, then green" do
+    add_goal("Swim", 3)
+    { 2_999 => "amber", 3_000 => "green", 3_001 => "green" }.each do |meters, color|
+      stub_strava(:activities, [ strava_activity("Swim", distance: meters) ])
+      sign_in_as users(:one)
+      get dashboard_path
+      bar_colors = css_select("progress[aria-label='Swim goal']").sole["class"].scan(/bar\]:bg-(amber|green)|value\]:bg-(amber|green)/).flatten.compact.uniq
+      assert_equal [ color ], bar_colors, "#{meters} m of 3 km"
+    end
   end
 
   test "goals show on a week without activities, but not other weeks' or other people's" do
