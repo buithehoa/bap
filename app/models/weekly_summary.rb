@@ -1,42 +1,31 @@
 # The signed-in athlete's activities this week (Monday 00:00 until now, in the
-# app's time zone), totalled per activity group. Cached for 10 minutes.
+# app's time zone), totalled per activity type. Cached for 10 minutes.
 class WeeklySummary
   CACHE_FOR = 10.minutes
 
-  # Related Strava sport types share one row. Any other type gets its own row.
-  GROUPS = {
-    "Run" => %w[ Run TrailRun VirtualRun ],
-    "Ride" => %w[ Ride MountainBikeRide GravelRide EBikeRide EMountainBikeRide VirtualRide Velomobile Handcycle ],
-    "Swim" => %w[ Swim ],
-    "Walk" => %w[ Walk ],
-    "Hike" => %w[ Hike ],
-    "Row" => %w[ Rowing VirtualRow ],
-    "Strength" => %w[ WeightTraining ]
-  }.freeze
-  # These rows always come first, in this order; the rest follow by name.
-  LEADING = %w[ Swim Ride Run ].freeze
-
-  GROUP_OF = GROUPS.flat_map { |group, types| types.map { |type| [ type, group ] } }.to_h.freeze
-
-  # Shown as distance; every other known type is shown as moving time.
-  DISTANCE_GROUPS = (GROUPS.keys - %w[ Strength ] + %w[
-    AlpineSki BackcountrySki NordicSki RollerSki Snowshoe Canoeing Kayaking StandUpPaddling
-    InlineSkate IceSkate Skateboard Wheelchair Sail Kitesurf Windsurf
-  ]).freeze
-  # Strava's SportType enum, minus the distance ones above.
+  # Strava types without an ActivityType get their own row. These show distance...
+  DISTANCE_TYPES = %w[
+    Walk Hike Rowing VirtualRow AlpineSki BackcountrySki NordicSki RollerSki Snowshoe Canoeing Kayaking
+    StandUpPaddling InlineSkate IceSkate Skateboard Wheelchair Sail Kitesurf Windsurf
+  ].freeze
+  # ...and these show moving time.
   TIME_TYPES = %w[
     Badminton Basketball Cricket Crossfit Dance Elliptical Golf HighIntensityIntervalTraining
     Padel PhysicalTherapy Pickleball Pilates Racquetball RockClimbing Snowboard Soccer Squash
-    StairStepper Surfing TableTennis Tennis Volleyball WeightTraining Workout Yoga
+    StairStepper Surfing TableTennis Tennis Volleyball Workout
   ].freeze
 
-  Row = Data.define(:name, :distance_m, :moving_time_s, :show_distance) do
+  # activity_type is nil for a Strava type Bap has no ActivityType for.
+  Row = Data.define(:name, :distance_m, :moving_time_s, :show_distance, :activity_type) do
     alias_method :show_distance?, :show_distance
-  end
 
-  # Swim, Ride, Run first, then the rest by name.
-  def self.sort_key(name)
-    [ LEADING.index(name) || LEADING.size, name ]
+    def self.not_started(activity_type)
+      new(name: activity_type.name, distance_m: 0, moving_time_s: 0, show_distance: activity_type.distance?, activity_type: activity_type)
+    end
+
+    def sort_key
+      activity_type ? activity_type.sort_key : [ ActivityType::LEADING.size, name ]
+    end
   end
 
   attr_reader :connection, :week_start, :now
@@ -49,7 +38,13 @@ class WeeklySummary
 
   # Swim, Ride, Run first, then the rest by name. Raises StravaApi::Error (nothing cached) if Strava fails.
   def rows
-    Rails.cache.fetch(cache_key, expires_in: CACHE_FOR) { totals }.map { |attrs| Row.new(**attrs) }
+    totals = Rails.cache.fetch(cache_key, expires_in: CACHE_FOR) { strava_totals }
+    activity_types = ProviderActivityType.lookup("strava")
+
+    totals
+      .group_by { |total| activity_types[total[:type]] || total[:type] }
+      .map { |key, group| build_row(key, group) }
+      .sort_by(&:sort_key)
   end
 
   def expire
@@ -59,17 +54,18 @@ class WeeklySummary
   private
     # Keyed on the connection, so reconnecting another athlete never shows the old week.
     def cache_key
-      [ "weekly_summary", connection.id, week_start.to_date.iso8601 ]
+      [ "weekly_strava_totals", connection.id, week_start.to_date.iso8601 ]
     end
 
-    # Plain hashes, so the cache holds no app classes.
-    def totals
-      activities = StravaApi.activities(connection.access_token!, after: week_start - 1, before: now)
-      activities
+    # One plain hash per Strava type. Activity types are applied after the cache,
+    # so renaming or regrouping one shows at once.
+    def strava_totals
+      StravaApi.activities(connection.access_token!, after: week_start - 1, before: now)
         .select { |a| started_this_week?(a) }
-        .group_by { |a| group_name(a) }
-        .map { |name, group| total(name, group) }
-        .sort_by { |row| self.class.sort_key(row[:name]) }
+        .group_by { |a| (a["sport_type"].presence || a["type"]).to_s }
+        .map do |type, group|
+          { type: type, distance_m: group.sum { |a| a["distance"].to_f }, moving_time_s: group.sum { |a| a["moving_time"].to_i } }
+        end
     end
 
     # Strava filters on start time already; this guards the week's first second.
@@ -78,21 +74,19 @@ class WeeklySummary
       started.present? && started >= week_start
     end
 
-    def total(name, activities)
-      distance = activities.sum { |a| a["distance"].to_f }
-      { name: name, distance_m: distance, moving_time_s: activities.sum { |a| a["moving_time"].to_i },
-        show_distance: show_distance?(name, activities, distance) }
+    # key is an ActivityType, or Strava's own type name.
+    def build_row(key, totals)
+      activity_type = key if key.is_a?(ActivityType)
+      distance = totals.sum { |total| total[:distance_m] }
+      Row.new(name: activity_type&.name || key.underscore.titleize.presence || "Other",
+              distance_m: distance, moving_time_s: totals.sum { |total| total[:moving_time_s] },
+              show_distance: activity_type ? activity_type.distance? : show_distance?(key, distance),
+              activity_type: activity_type)
     end
 
-    def group_name(activity)
-      type = (activity["sport_type"].presence || activity["type"]).to_s
-      GROUP_OF.fetch(type) { type.underscore.titleize.presence || "Other" }
-    end
-
-    def show_distance?(name, activities, distance)
-      type = activities.first["sport_type"].presence || activities.first["type"]
-      return true if DISTANCE_GROUPS.include?(name) || DISTANCE_GROUPS.include?(type)
-      return false if TIME_TYPES.include?(type)
+    def show_distance?(strava_type, distance)
+      return true if DISTANCE_TYPES.include?(strava_type)
+      return false if TIME_TYPES.include?(strava_type)
       distance.positive? # a type Strava added after this list
     end
 end
