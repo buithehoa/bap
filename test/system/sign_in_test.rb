@@ -44,6 +44,7 @@ class SignInTest < ApplicationSystemTestCase
       page.current_window.resize_to(width, 700)
       visit root_path
       click_on "Sign in with Google"
+      assert_current_path dashboard_path
       assert_text name
       icon, content, screen = evaluate_script(<<~JS)
         [ document.querySelector("a[aria-label='Settings'] svg").getBoundingClientRect().right,
@@ -65,6 +66,7 @@ class SignInTest < ApplicationSystemTestCase
     page.current_window.resize_to(390, 700)
     visit root_path
     click_on "Sign in with Google"
+    assert_current_path dashboard_path
     assert_selector "#this-week"
     content = evaluate_script("document.querySelector('#this-week').getBoundingClientRect().right")
     [ "a[aria-label='Settings']", "button[aria-label='Refresh']" ].each do |selector|
