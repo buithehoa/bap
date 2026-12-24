@@ -1,5 +1,6 @@
 Rails.application.routes.draw do
-  # Icon preview. Development only: it has no sign-in.
+  # Icon preview. Development only: it has no sign-in. (The gem itself always adds
+  # /rails_icons/sprite.svg, which is public but empty.)
   mount RailsIcons::Engine, at: "/rails_icons" if Rails.env.development?
 
   resource :session, only: :destroy

@@ -28,7 +28,7 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "Log Out ends the session" do
+  test "Log Out submits to the session" do
     sign_in_as users(:one)
     get "/settings"
     assert_select "form[action=?]", session_path do
@@ -70,5 +70,10 @@ class SettingsControllerTest < ActionDispatch::IntegrationTest
     sign_in_as users(:one)
     get "/settings"
     assert_select "a[href=?][aria-label='Back to dashboard'] svg", dashboard_path
+  end
+
+  test "the icon library's preview page isn't available outside development" do
+    get "/rails_icons"
+    assert_response :not_found
   end
 end

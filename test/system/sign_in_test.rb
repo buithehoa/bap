@@ -38,4 +38,16 @@ class SignInTest < ApplicationSystemTestCase
     assert_text "Disconnected from Strava."
     assert_current_path connect_path
   end
+
+  test "the settings icon stays on a phone's screen with a long name and email" do
+    mock_google_auth(uid: users(:one).uid, name: "Wolfeschlegelsteinhausenbergerdorff" * 2, email: "#{"long" * 15}@example.com")
+    visit root_path
+    page.current_window.resize_to(360, 700)
+    click_on "Sign in with Google"
+    assert_selector "a[aria-label='Settings']"
+    right_edge, screen_width = evaluate_script("[document.querySelector(\"a[aria-label='Settings']\").getBoundingClientRect().right, document.documentElement.clientWidth]")
+    assert_operator right_edge, :<=, screen_width
+  ensure
+    page.current_window.resize_to(1400, 1400)
+  end
 end
