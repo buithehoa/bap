@@ -83,4 +83,54 @@ class SignInTest < ApplicationSystemTestCase
   ensure
     page.current_window.resize_to(1400, 1400)
   end
+
+  test "the back arrows on Settings and Goals are big enough to tap and line up on the left" do
+    mock_google_auth(uid: users(:one).uid, email: users(:one).email_address)
+    page.current_window.resize_to(390, 700)
+    visit root_path
+    click_on "Sign in with Google"
+    assert_current_path dashboard_path
+    [ settings_path, goals_path ].each do |path|
+      visit path
+      assert_selector "a[aria-label='Back to dashboard']"
+      width, height, icon_left, content_left = evaluate_script(<<~JS)
+        (() => {
+          const link = document.querySelector("a[aria-label='Back to dashboard']")
+          const box = link.getBoundingClientRect()
+          return [ box.width, box.height, link.querySelector("svg").getBoundingClientRect().left,
+                   document.querySelector("main > div").getBoundingClientRect().left ]
+        })()
+      JS
+      assert_operator [ width, height ].min, :>=, 48, path
+      assert_in_delta content_left, icon_left, 1, path
+    end
+  ensure
+    page.current_window.resize_to(1400, 1400)
+  end
+
+  test "the refresh icon spins until the new totals arrive" do
+    mock_google_auth(uid: users(:one).uid, email: users(:one).email_address)
+    visit root_path
+    click_on "Sign in with Google"
+    assert_current_path dashboard_path
+    assert_selector "#no-activities"
+    assert_equal "none", refresh_icon_animation
+
+    strava_answers = Queue.new
+    stub_strava(:activities) { |*, **| strava_answers.pop(timeout: 10); [ strava_activity("Run", distance: 5_000) ] }
+    find("button[aria-label='Refresh']").click
+    assert_selector "button[aria-label='Refresh']:disabled"
+    assert_equal "spin", refresh_icon_animation
+
+    strava_answers << true
+    assert_text "5.0 km"
+    assert_equal "none", refresh_icon_animation
+  ensure
+    strava_answers&.push(true)
+  end
+
+  private
+    def refresh_icon_animation
+      evaluate_script("getComputedStyle(document.querySelector(\"button[aria-label='Refresh'] svg\")).animationName")
+    end
 end

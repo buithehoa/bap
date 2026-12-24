@@ -21,10 +21,11 @@
     <section id="this-week" class="mt-8">
       <div class="flex items-center justify-between gap-4">
         <h2 class="font-semibold text-xl">This week</h2>
-        <%# The negative margins keep the 48px tap area from pushing the text around it apart. %>
+        <%# The negative margins keep the 48px tap area from pushing the text around it apart.
+            Turbo disables the button until the refreshed page arrives, which is when the icon spins. %>
         <%= button_to refresh_dashboard_path, aria: { label: "Refresh" }, title: "Refresh", form_class: "-my-2.5 -mr-3",
-              class: "block rounded-full p-3 text-gray-500 hover:bg-gray-100 hover:text-gray-900 cursor-pointer" do %>
-          <%= icon "arrow-path", class: "size-6", aria: { hidden: true } %>
+              class: "group block rounded-full p-3 text-gray-500 hover:bg-gray-100 hover:text-gray-900 cursor-pointer" do %>
+          <%= icon "arrow-path", class: "size-6 motion-safe:group-disabled:animate-spin", aria: { hidden: true } %>
         <% end %>
       </div>
       <p class="text-sm text-gray-500"><%= format_period(@summary.week_start.to_date.all_week(:monday)) %></p>
