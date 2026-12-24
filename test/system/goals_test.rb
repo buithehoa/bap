@@ -19,7 +19,7 @@ class GoalsTest < ApplicationSystemTestCase
     click_on "Save"
     assert_text "12.5 km"
 
-    click_on "← Dashboard"
+    find("a[aria-label='Back to dashboard']").click
     assert_text "9.2 / 12.5 km"
 
     click_on "Set Goals"
