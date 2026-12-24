@@ -12,16 +12,20 @@
     <% end %>
     <p id="account-name" class="min-w-0 flex-1 font-semibold wrap-anywhere"><%= account_name(Current.user) %></p>
     <%= link_to settings_path, aria: { label: "Settings" }, title: "Settings",
-          class: "-mr-2 rounded-full p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-900" do %>
-      <%= icon "cog-6-tooth", class: "size-6", aria: { hidden: true } %>
+          class: "-mr-2.5 rounded-full p-2.5 text-gray-500 hover:bg-gray-100 hover:text-gray-900" do %>
+      <%= icon "cog-6-tooth", class: "size-7", aria: { hidden: true } %>
     <% end %>
   </div>
 
   <% if @summary %>
     <section id="this-week" class="mt-8">
-      <div class="flex items-baseline justify-between gap-4">
+      <div class="flex items-center justify-between gap-4">
         <h2 class="font-semibold text-xl">This week</h2>
-        <%= button_to "Refresh", refresh_dashboard_path, class: "text-sm text-gray-600 underline underline-offset-2 hover:text-gray-900 cursor-pointer" %>
+        <%# The negative margins keep the 48px tap area from pushing the text around it apart. %>
+        <%= button_to refresh_dashboard_path, aria: { label: "Refresh" }, title: "Refresh", form_class: "-my-2.5 -mr-3",
+              class: "block rounded-full p-3 text-gray-500 hover:bg-gray-100 hover:text-gray-900 cursor-pointer" do %>
+          <%= icon "arrow-path", class: "size-6", aria: { hidden: true } %>
+        <% end %>
       </div>
       <p class="text-sm text-gray-500"><%= format_period(@summary.week_start.to_date.all_week(:monday)) %></p>
 

@@ -59,4 +59,26 @@ class SignInTest < ApplicationSystemTestCase
   ensure
     page.current_window.resize_to(1400, 1400)
   end
+
+  test "the dashboard's icons are big enough to tap and line up on the right" do
+    mock_google_auth(uid: users(:one).uid, email: users(:one).email_address)
+    page.current_window.resize_to(390, 700)
+    visit root_path
+    click_on "Sign in with Google"
+    assert_selector "#this-week"
+    content = evaluate_script("document.querySelector('#this-week').getBoundingClientRect().right")
+    [ "a[aria-label='Settings']", "button[aria-label='Refresh']" ].each do |selector|
+      width, height, icon_right = evaluate_script(<<~JS)
+        (() => {
+          const target = document.querySelector("#{selector}")
+          const box = target.getBoundingClientRect()
+          return [ box.width, box.height, target.querySelector("svg").getBoundingClientRect().right ]
+        })()
+      JS
+      assert_operator [ width, height ].min, :>=, 48, selector
+      assert_in_delta content, icon_right, 1, selector
+    end
+  ensure
+    page.current_window.resize_to(1400, 1400)
+  end
 end
