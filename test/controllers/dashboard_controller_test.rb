@@ -40,7 +40,7 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
     assert_select "#this-week li.activity-total", 2
     assert_select "#this-week li.activity-total", text: /Run\s*12.4 km/
     assert_select "#this-week li.activity-total", text: /Strength\s*1h 30m/
-    assert_select "form[action=?] button", refresh_dashboard_path, text: "Refresh"
+    assert_select "form[action=?] button[aria-label=Refresh] svg", refresh_dashboard_path
   end
 
   test "an empty week says so" do
