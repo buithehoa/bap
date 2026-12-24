@@ -7,6 +7,7 @@ class SignInTest < ApplicationSystemTestCase
     click_on "Sign in with Google"
     assert_current_path dashboard_path
     assert_text "Signed in as one@example.com"
+    find("a[aria-label='Settings']").click
     click_on "Log Out"
     assert_current_path root_path
     assert_button "Sign in with Google"
@@ -24,5 +25,17 @@ class SignInTest < ApplicationSystemTestCase
     assert_text "Sys FB"
     assert_text "Signed in with Facebook"
     assert_selector "img[alt='Powered by Strava']"
+  end
+
+  test "user disconnects Strava from settings, after confirming" do
+    mock_google_auth(uid: users(:one).uid, email: users(:one).email_address)
+    visit root_path
+    click_on "Sign in with Google"
+    find("a[aria-label='Settings']").click
+    dismiss_confirm { click_on "Disconnect Strava" }
+    assert_current_path "/settings"
+    accept_confirm { click_on "Disconnect Strava" }
+    assert_text "Disconnected from Strava."
+    assert_current_path connect_path
   end
 end

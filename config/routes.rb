@@ -1,4 +1,7 @@
 Rails.application.routes.draw do
+  # Icon preview. Development only: it has no sign-in.
+  mount RailsIcons::Engine, at: "/rails_icons" if Rails.env.development?
+
   resource :session, only: :destroy
   # POST /auth/:provider is handled by the OmniAuth middleware.
   get "auth/:provider/callback" => "sessions#create",
@@ -12,6 +15,7 @@ Rails.application.routes.draw do
 
   get "dashboard" => "dashboard#show"
   post "dashboard/refresh" => "dashboard#refresh", as: :refresh_dashboard
+  resource :settings, only: :show
   resources :goals, only: %i[ index create edit update destroy ]
   get "privacy" => "privacy#show"
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html

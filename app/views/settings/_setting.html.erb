@@ -1,0 +1,12 @@
+<%# One line on the settings page; tapping anywhere on it sends DELETE to path. %>
+<%# locals: (title:, description:, icon_name:, path:, confirm: nil) %>
+<li class="setting">
+  <%= button_to path, method: :delete, form: { data: { turbo_confirm: confirm }.compact },
+        class: "flex w-full items-center gap-4 px-4 py-3 text-left hover:bg-gray-50 cursor-pointer" do %>
+    <%= icon icon_name, class: "size-6 shrink-0 text-gray-500", aria: { hidden: true } %>
+    <span class="min-w-0">
+      <span class="setting-title block font-medium"><%= title %></span>
+      <span class="setting-description block truncate text-sm text-gray-500"><%= description %></span>
+    </span>
+  <% end %>
+</li>

@@ -14,8 +14,6 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
     assert_select "img#avatar[src=?]", users(:one).image_url
     assert_select "#account-name", "User One"
     assert_select "#account-email", "Signed in as one@example.com"
-    assert_select "form[action=?] input[name=_method][value=delete]", session_path
-    assert_select "form[action=?] button", session_path, text: "Log Out"
   end
 
   test "shows the provider when a facebook user has no email" do
@@ -124,12 +122,26 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ "Gym 1h 30m / 4 h" ], css_select("li.activity-total").map { |li| li.text.squish }
   end
 
-  test "buttons are Set Goals, Disconnect Strava, Log Out, in that order" do
+  test "Set Goals is the only button; disconnecting and logging out live in settings" do
     sign_in_as users(:one)
     get dashboard_path
     assert_select "a[href=?]", goals_path, text: "Set Goals"
-    positions = [ "Set Goals", "Disconnect Strava</button>", "Log Out" ].map { |label| response.body.index(label) }
-    assert_equal positions.compact.sort, positions
+    assert_select "form[action=?]", connection_path("strava"), count: 0
+    assert_select "form[action=?]", session_path, count: 0
+  end
+
+  test "a settings icon sits next to the user's name" do
+    sign_in_as users(:one)
+    get dashboard_path
+    assert_select "#account-name + a[href='/settings'][aria-label=Settings] svg", 1
+    assert_select "a[href='/settings']", 1
+  end
+
+  test "without a name, the settings icon sits next to the sign-in line" do
+    sign_in_as users(:two)
+    get dashboard_path
+    assert_select "#account-email + a[href='/settings'][aria-label=Settings] svg", 1
+    assert_select "a[href='/settings']", 1
   end
 
   def add_goal(activity, target, user: users(:one), period: Goal.current_period)

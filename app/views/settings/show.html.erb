@@ -1,0 +1,23 @@
+<% content_for :title, "Settings · Bap" %>
+
+<div class="w-full max-w-xl">
+  <%= render "shared/flash", css: "mb-4" %>
+
+  <div class="flex items-center gap-2">
+    <%= link_to dashboard_path, aria: { label: "Back to dashboard" }, title: "Back to dashboard",
+          class: "-ml-2 rounded-full p-2 text-gray-600 hover:bg-gray-100 hover:text-gray-900" do %>
+      <%= icon "arrow-left", class: "size-6", aria: { hidden: true } %>
+    <% end %>
+    <h1 class="font-bold text-3xl">Settings</h1>
+  </div>
+
+  <ul class="mt-6 divide-y divide-gray-100 overflow-hidden rounded-lg border border-gray-200">
+    <% if @strava_connected %>
+      <%= render "setting", title: "Disconnect Strava", description: "Bap stops reading your activities", icon_name: "link-slash",
+            path: connection_path("strava"),
+            confirm: "Disconnect Strava? Bap needs it to work, so you'll be asked to connect again." %>
+    <% end %>
+    <%= render "setting", title: "Log Out", description: signed_in_as(Current.user), icon_name: "arrow-right-start-on-rectangle",
+          path: session_path %>
+  </ul>
+</div>

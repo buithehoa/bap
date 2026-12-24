@@ -153,13 +153,6 @@ class ConnectionsControllerTest < ActionDispatch::IntegrationTest
     yield revoked
   end
 
-  test "the dashboard has a Disconnect Strava button next to Log Out" do
-    sign_in_as users(:one)
-    get dashboard_path
-    assert_select "form[action=?] input[name=_method][value=delete]", connection_path("strava")
-    assert_select "form[action=?][data-turbo-confirm] button", connection_path("strava"), text: "Disconnect Strava"
-  end
-
   test "disconnecting revokes the token on Strava and sends the user back to connect" do
     sign_in_as users(:one)
     with_strava_revoke(true) do |revoked|
