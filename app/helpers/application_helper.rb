@@ -1,4 +1,16 @@
 module ApplicationHelper
+  # "Signed in as one@example.com", or "Signed in with Facebook" without an email.
+  def signed_in_as(user)
+    user.email_address.present? ? "Signed in as #{user.email_address}" : "Signed in with #{user.provider_name}"
+  end
+
+  def settings_link
+    link_to settings_path, aria: { label: "Settings" }, title: "Settings",
+            class: "-my-2 rounded-full p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-900" do
+      icon "cog-6-tooth", class: "size-6", aria: { hidden: true }
+    end
+  end
+
   # 12345.6 meters → "12.3 km"
   def format_distance(meters)
     "#{number_with_precision(meters / 1000.0, precision: 1)} km"

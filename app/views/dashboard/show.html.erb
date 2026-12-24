@@ -12,15 +12,15 @@
     <% end %>
     <div>
       <% if Current.user.name.present? %>
-        <p id="account-name" class="font-semibold"><%= Current.user.name %></p>
+        <div class="flex items-center gap-1">
+          <p id="account-name" class="font-semibold"><%= Current.user.name %></p>
+          <%= settings_link %>
+        </div>
       <% end %>
-      <p id="account-email" class="text-gray-700">
-        <% if Current.user.email_address.present? %>
-          Signed in as <%= Current.user.email_address %>
-        <% else %>
-          Signed in with <%= Current.user.provider_name %>
-        <% end %>
-      </p>
+      <div class="flex items-center gap-1">
+        <p id="account-email" class="text-gray-700"><%= signed_in_as(Current.user) %></p>
+        <%= settings_link if Current.user.name.blank? %>
+      </div>
     </div>
   </div>
 
@@ -57,16 +57,8 @@
     </section>
   <% end %>
 
-  <div class="mt-6 flex flex-wrap gap-3">
+  <div class="mt-6 flex">
     <%= link_to "Set Goals", goals_path, class: "rounded-md px-3.5 py-2.5 bg-amber-400 hover:bg-amber-500 font-medium" %>
-    <% if @strava %>
-      <%# For testing for now: revokes Bap's access on Strava and sends the user back to /connect. %>
-      <%= button_to "Disconnect Strava", connection_path("strava"), method: :delete,
-            form: { data: { turbo_confirm: "Disconnect Strava? Bap needs it to work, so you'll be asked to connect again." } },
-            class: "rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-200 font-medium cursor-pointer" %>
-    <% end %>
-    <%= button_to "Log Out", session_path, method: :delete,
-          class: "rounded-md px-3.5 py-2.5 bg-gray-100 hover:bg-gray-200 font-medium cursor-pointer" %>
   </div>
 
   <% if @strava %>

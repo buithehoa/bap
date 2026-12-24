@@ -5,3 +5,6 @@ Rails.application.config.assets.version = "1.0"
 
 # Add additional assets to the asset load path.
 # Rails.application.config.assets.paths << Emoji.images_path
+
+# Icons are written into the page (see rails_icons.rb), so don't publish each one as a file.
+Rails.application.config.assets.excluded_paths << Rails.root.join("app/assets/svg")
