@@ -7,27 +7,27 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Sign in to continue.", flash[:alert]
   end
 
-  test "shows the google user's photo, name and email" do
+  test "shows the user's photo and name, without the email" do
     sign_in_as users(:one)
     get dashboard_path
     assert_response :success
     assert_select "img#avatar[src=?]", users(:one).image_url
     assert_select "#account-name", "User One"
-    assert_select "#account-email", "Signed in as one@example.com"
+    assert_select "main", text: /one@example.com/, count: 0
   end
 
-  test "shows the provider when a facebook user has no email" do
+  test "shows how the user signed in when there is no name or email" do
+    users(:facebook_no_email).update!(name: nil)
     sign_in_as users(:facebook_no_email)
     get dashboard_path
-    assert_select "#account-email", "Signed in with Facebook"
+    assert_select "#account-name", "Signed in with Facebook"
   end
 
-  test "renders without a photo or name for users who have none" do
+  test "shows the email for users without a name, and no photo if there is none" do
     sign_in_as users(:two)
     get dashboard_path
     assert_select "img#avatar", count: 0
-    assert_select "#account-name", count: 0
-    assert_select "#account-email", "Signed in as two@example.com"
+    assert_select "#account-name", "two@example.com"
   end
 
   test "shows this week's totals per activity group" do
@@ -130,18 +130,12 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
     assert_select "form[action=?]", session_path, count: 0
   end
 
-  test "a settings icon sits next to the user's name" do
-    sign_in_as users(:one)
-    get dashboard_path
-    assert_select "#account-name + a[href='/settings'][aria-label=Settings] svg", 1
-    assert_select "a[href='/settings']", 1
-  end
-
-  test "without a name, the settings icon sits next to the sign-in line" do
-    sign_in_as users(:two)
-    get dashboard_path
-    assert_select "#account-email + a[href='/settings'][aria-label=Settings] svg", 1
-    assert_select "a[href='/settings']", 1
+  test "a settings icon follows the name or email" do
+    [ users(:one), users(:two) ].each do |user|
+      sign_in_as user
+      get dashboard_path
+      assert_select "#account-name + a[href=?][aria-label=Settings] svg", settings_path, 1
+    end
   end
 
   def add_goal(activity, target, user: users(:one), period: Goal.current_period)

@@ -3,13 +3,7 @@
 <div class="w-full max-w-xl">
   <%= render "shared/flash", css: "mb-4" %>
 
-  <div class="flex items-center gap-2">
-    <%= link_to dashboard_path, aria: { label: "Back to dashboard" }, title: "Back to dashboard",
-          class: "-ml-2 rounded-full p-2 text-gray-600 hover:bg-gray-100 hover:text-gray-900" do %>
-      <%= icon "arrow-left", class: "size-6", aria: { hidden: true } %>
-    <% end %>
-    <h1 class="font-bold text-3xl">Settings</h1>
-  </div>
+  <%= render "shared/page_header", title: "Settings" %>
 
   <ul class="mt-6 divide-y divide-gray-100 overflow-hidden rounded-lg border border-gray-200">
     <% if @strava_connected %>

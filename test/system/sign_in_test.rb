@@ -6,7 +6,7 @@ class SignInTest < ApplicationSystemTestCase
     visit root_path
     click_on "Sign in with Google"
     assert_current_path dashboard_path
-    assert_text "Signed in as one@example.com"
+    assert_text "one@example.com"
     find("a[aria-label='Settings']").click
     click_on "Log Out"
     assert_current_path root_path
@@ -23,7 +23,6 @@ class SignInTest < ApplicationSystemTestCase
     find("button img[alt='Connect with Strava']").click
     assert_current_path dashboard_path
     assert_text "Sys FB"
-    assert_text "Signed in with Facebook"
     assert_selector "img[alt='Powered by Strava']"
   end
 
@@ -39,14 +38,24 @@ class SignInTest < ApplicationSystemTestCase
     assert_current_path connect_path
   end
 
-  test "the settings icon stays on a phone's screen with a long name and email" do
-    mock_google_auth(uid: users(:one).uid, name: "Wolfeschlegelsteinhausenbergerdorff" * 2, email: "#{"long" * 15}@example.com")
-    visit root_path
-    page.current_window.resize_to(360, 700)
-    click_on "Sign in with Google"
-    assert_selector "a[aria-label='Settings']"
-    right_edge, screen_width = evaluate_script("[document.querySelector(\"a[aria-label='Settings']\").getBoundingClientRect().right, document.documentElement.clientWidth]")
-    assert_operator right_edge, :<=, screen_width
+  test "the settings icon lines up with the right edge of the page, even with a long name on a phone" do
+    [ [ 1200, "User One" ], [ 360, "Wolfeschlegelsteinhausenbergerdorff" * 2 ] ].each do |width, name|
+      mock_google_auth(uid: users(:one).uid, name: name, email: users(:one).email_address)
+      page.current_window.resize_to(width, 700)
+      visit root_path
+      click_on "Sign in with Google"
+      assert_text name
+      icon, content, screen = evaluate_script(<<~JS)
+        [ document.querySelector("a[aria-label='Settings'] svg").getBoundingClientRect().right,
+          document.querySelector("#this-week").getBoundingClientRect().right,
+          document.documentElement.clientWidth ]
+      JS
+      assert_in_delta content, icon, 1, "at #{width}px"
+      assert_operator icon, :<=, screen
+      find("a[aria-label='Settings']").click
+      click_on "Log Out"
+      assert_button "Sign in with Google"
+    end
   ensure
     page.current_window.resize_to(1400, 1400)
   end

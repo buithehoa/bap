@@ -10,18 +10,11 @@
       <%= tag.img src: Current.user.image_url, id: "avatar", alt: "", width: 48, height: 48,
             class: "rounded-full", referrerpolicy: "no-referrer" %>
     <% end %>
-    <div class="min-w-0 wrap-anywhere">
-      <% if Current.user.name.present? %>
-        <div class="flex items-center gap-1">
-          <p id="account-name" class="font-semibold"><%= Current.user.name %></p>
-          <%= settings_link %>
-        </div>
-      <% end %>
-      <div class="flex items-center gap-1">
-        <p id="account-email" class="text-gray-700"><%= signed_in_as(Current.user) %></p>
-        <%= settings_link if Current.user.name.blank? %>
-      </div>
-    </div>
+    <p id="account-name" class="min-w-0 flex-1 font-semibold wrap-anywhere"><%= account_name(Current.user) %></p>
+    <%= link_to settings_path, aria: { label: "Settings" }, title: "Settings",
+          class: "-mr-2 rounded-full p-2 text-gray-500 hover:bg-gray-100 hover:text-gray-900" do %>
+      <%= icon "cog-6-tooth", class: "size-6", aria: { hidden: true } %>
+    <% end %>
   </div>
 
   <% if @summary %>
