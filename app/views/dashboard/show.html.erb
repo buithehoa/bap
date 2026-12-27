@@ -1,67 +1,27 @@
 <% content_for :title, "Dashboard · Bap" %>
 
 <div class="w-full max-w-xl">
-  <%= render "shared/flash" %>
+  <%= render "shared/flash", css: "mb-4" %>
 
-  <h1 class="font-bold text-3xl">Dashboard</h1>
-
-  <div class="mt-4 flex items-center gap-4">
-    <% if Current.user.image_url.present? %>
-      <%= tag.img src: Current.user.image_url, id: "avatar", alt: "", width: 48, height: 48,
-            class: "rounded-full", referrerpolicy: "no-referrer" %>
-    <% end %>
-    <p id="account-name" class="min-w-0 flex-1 font-semibold wrap-anywhere"><%= account_name(Current.user) %></p>
+  <div class="flex items-center justify-between gap-4">
+    <h1 class="font-bold text-3xl">Dashboard</h1>
     <%= link_to settings_path, aria: { label: "Settings" }, title: "Settings",
           class: "-mr-2.5 rounded-full p-2.5 text-gray-500 hover:bg-gray-100 hover:text-gray-900" do %>
       <%= icon "cog-6-tooth", class: "size-7", aria: { hidden: true } %>
     <% end %>
   </div>
+  <p class="text-sm text-gray-500"><%= format_period(Goal.current_period) %></p>
 
-  <% if @summary %>
-    <section id="this-week" class="mt-8">
-      <div class="flex items-center justify-between gap-4">
-        <h2 class="font-semibold text-xl">This week</h2>
-        <%# The negative margins keep the 48px tap area from pushing the text around it apart.
-            Turbo disables the button until the refreshed page arrives, which is when the icon spins. %>
-        <%= button_to refresh_dashboard_path, aria: { label: "Refresh" }, title: "Refresh", form_class: "-my-2.5 -mr-3",
-              class: "group block rounded-full p-3 text-gray-500 hover:bg-gray-100 hover:text-gray-900 cursor-pointer" do %>
-          <%= icon "arrow-path", class: "size-6 motion-safe:group-disabled:animate-spin", aria: { hidden: true } %>
-        <% end %>
-      </div>
-      <p class="text-sm text-gray-500"><%= format_period(@summary.week_start.to_date.all_week(:monday)) %></p>
-
-      <% if @strava_unavailable %>
-        <p id="strava-unavailable" class="mt-4 text-gray-700">Couldn't reach Strava. Try again in a few minutes.</p>
-      <% elsif @lines.empty? %>
-        <p id="no-activities" class="mt-4 text-gray-700">No activities yet this week. 🌽</p>
-      <% else %>
-        <ul class="mt-4 divide-y divide-gray-100 rounded-lg border border-gray-200">
-          <% @lines.each do |line| %>
-            <li class="activity-total px-4 py-3">
-              <div class="flex justify-between gap-4">
-                <span class="font-medium"><%= line.name %><%= " 🌽" if line.reached? %></span>
-                <span class="tabular-nums"><%= format_progress(line) %></span>
-              </div>
-              <% if line.goal %>
-                <% bar_color = line.reached? ? "[&::-webkit-progress-value]:bg-green-500 [&::-moz-progress-bar]:bg-green-500" : "[&::-webkit-progress-value]:bg-amber-400 [&::-moz-progress-bar]:bg-amber-400" %>
-                <%= tag.progress value: [ line.amount, line.goal.target_amount ].min.to_i, max: line.goal.target_amount.to_i,
-                      aria: { label: "#{line.name} goal" },
-                      class: "mt-2 block h-2 w-full appearance-none overflow-hidden rounded-full border-0 bg-gray-100 [&::-webkit-progress-bar]:bg-gray-100 #{bar_color}" %>
-              <% end %>
-            </li>
-          <% end %>
-        </ul>
-      <% end %>
-    </section>
+  <% if @strava_unavailable %>
+    <p id="strava-unavailable" class="mt-4 text-gray-700"><%= OwnTotals::STRAVA_UNAVAILABLE %></p>
   <% end %>
 
-  <div class="mt-6 flex">
-    <%= link_to "Set Goals", goals_path, class: "rounded-md px-3.5 py-2.5 bg-amber-400 hover:bg-amber-500 font-medium" %>
-  </div>
+  <ul id="ranking" class="mt-6 divide-y divide-gray-100 overflow-hidden rounded-lg border border-gray-200">
+    <%= render partial: "entry", collection: @you, locals: { you: true } %>
+    <%= render partial: "entry", collection: @others, locals: { you: false } %>
+  </ul>
 
-  <% if @strava %>
-    <%# Strava's guidelines: show "Powered by Strava" wherever the app uses Strava data. %>
-    <%= image_tag "strava/powered_by_strava_orange.svg", id: "powered-by-strava", alt: "Powered by Strava",
-          width: 146, height: 15, class: "mt-12" %>
-  <% end %>
+  <%# Strava's guidelines: show "Powered by Strava" wherever the app uses Strava data. %>
+  <%= image_tag "strava/powered_by_strava_orange.svg", id: "powered-by-strava", alt: "Powered by Strava",
+        width: 146, height: 15, class: "mt-12" %>
 </div>

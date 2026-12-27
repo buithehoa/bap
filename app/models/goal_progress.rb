@@ -1,4 +1,4 @@
-# Pairs the week's activity totals with the user's goals for the dashboard.
+# Pairs the week's activity totals with the user's goals for the member page and the ranking.
 module GoalProgress
   # goal is nil for a row without a target.
   Line = Data.define(:row, :goal) do

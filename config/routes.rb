@@ -15,7 +15,6 @@ Rails.application.routes.draw do
   delete "connections/:provider" => "connections#destroy", as: :connection, constraints: { provider: /strava/ }
 
   get "dashboard" => "dashboard#show"
-  post "dashboard/refresh" => "dashboard#refresh", as: :refresh_dashboard
   # A member's page; the id is their user id.
   resources :participants, only: :show, constraints: { id: /\d+/ } do
     post :refresh, on: :collection
