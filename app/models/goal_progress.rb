@@ -12,6 +12,11 @@ module GoalProgress
     def reached?
       goal.present? && amount >= goal.target_amount
     end
+
+    # From 0 to 1, exact, so only a reached goal is 1. nil without a goal.
+    def progress
+      [ amount.to_r / goal.target_amount.to_r, 1r ].min if goal
+    end
   end
 
   # One line per activity done or aimed for, in WeeklySummary's order.

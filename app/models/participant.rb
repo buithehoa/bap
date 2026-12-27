@@ -1,0 +1,54 @@
+# A member's week as other members see it: their goals, saved totals and progress.
+# Everyone with a Strava connection is one. Reading it never calls Strava.
+class Participant
+  CORNS = 5
+
+  attr_reader :user, :goals, :lines, :updated_at
+
+  def self.this_week
+    build(Connection.where(provider: "strava"))
+  end
+
+  # By user id. Raises ActiveRecord::RecordNotFound for a user without a Strava connection.
+  def self.find(user_id)
+    build([ Connection.find_by!(provider: "strava", user_id: user_id) ]).sole
+  end
+
+  # The number of queries stays the same however many members there are.
+  def self.build(connections)
+    connections = connections.to_a
+    ActiveRecord::Associations::Preloader.new(records: connections, associations: :user).call
+    goals = Goal.where(user_id: connections.map(&:user_id)).for_period(Goal.current_period).group_by(&:user_id)
+    totals = WeeklyTotal.current.where(connection_id: connections.map(&:id)).index_by(&:connection_id)
+    activity_types = ProviderActivityType.lookup("strava")
+
+    connections.map do |connection|
+      new(user: connection.user, goals: goals.fetch(connection.user_id, []), weekly_total: totals[connection.id], activity_types: activity_types)
+    end
+  end
+  private_class_method :build
+
+  def initialize(user:, goals:, weekly_total:, activity_types:)
+    @user = user
+    @goals = goals
+    @updated_at = weekly_total&.fetched_at
+    @lines = weekly_total ? GoalProgress.lines(WeeklySummary.rows(weekly_total.totals, activity_types), goals) : []
+  end
+
+  # The average over this week's goals, from 0 to 1, each goal counting for at most 1.
+  # nil without goals or without current totals.
+  def progress
+    return if goals.empty? || updated_at.nil?
+
+    lines.filter_map(&:progress).sum / goals.size
+  end
+
+  # Rounded down, like corns, so 100% and five corns always mean finished.
+  def percent
+    (progress * 100).floor if progress
+  end
+
+  def corns
+    (progress * CORNS).floor if progress
+  end
+end
