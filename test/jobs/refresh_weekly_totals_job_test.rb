@@ -3,6 +3,18 @@ require "test_helper"
 class RefreshWeeklyTotalsJobTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
 
+  test "carries on when a revoked connection can't be removed" do
+    connections(:one_strava).weekly_totals.create!(week_starts_on: Goal.current_period.begin, totals: [], fetched_at: 49.hours.ago)
+    asked = []
+    stub_strava(:activities) { |token, **| asked << token; raise StravaApi::Unauthorized }
+    Connection.define_method(:destroy!) { raise ActiveRecord::StatementInvalid, "database is locked" }
+    RefreshWeeklyTotalsJob.perform_now
+    assert_equal %w[ access-one access-three access-two ], asked.sort
+    assert_equal 0, WeeklyTotal.count
+  ensure
+    Connection.remove_method(:destroy!)
+  end
+
   test "refreshes everyone, even when one member fails, and forgets revoked connections" do
     revoked = connections(:two_strava)
     stub_strava(:activities) do |token, **|

@@ -50,7 +50,11 @@ module ApplicationHelper
     done = line.row.show_distance? ? format_distance(line.amount) : format_duration(line.amount)
     return done unless line.goal
 
-    done = number_with_precision(line.amount / 1000.0, precision: 1, strip_insignificant_zeros: true) if line.goal.distance?
+    if line.goal.distance?
+      # Rounded down until the goal is reached, so 9.99 of 10 km doesn't read "10 / 10 km".
+      done = number_with_precision(line.amount / 1000.0, precision: 1, strip_insignificant_zeros: true,
+                                   round_mode: line.reached? ? :default : :down)
+    end
     "#{done} / #{format_target(line.goal)}"
   end
 
