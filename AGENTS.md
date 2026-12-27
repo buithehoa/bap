@@ -10,12 +10,6 @@ Machine-specific notes (account names, local paths) live in `AGENTS.local.md` ne
 
 Ideas and upcoming work are in `docs/superpowers/ideas.md`. It is gitignored and may not exist. Read it when asked what's next, add ideas the user wants to keep, and remove items once they are released.
 
-## Environment gotchas
-
-- **Ruby comes from rvm, not mise.** `.ruby-version` is `ruby-4.0.10`. A non-interactive tool shell can resolve `ruby`/`bundle` to a mise shim that errors with "No version is set for shim: ruby". Run Ruby commands via `bash -ilc 'cd <repo> && …'` or `~/.rvm/rubies/ruby-4.0.10/bin/ruby`.
-- **More than one `gh` account may be logged in.** If `gh` gets HTTP 403 on this repo, the active account has no access to it. Use the account that owns the repo (the owner in `git remote get-url origin`): prefix repo commands with `GH_TOKEN="$(gh auth token --user <owner>)"`, or run `gh auth switch --user <owner>`. `gh auth status` lists the logged-in accounts, and `AGENTS.local.md` may name them. `git push` goes over SSH and isn't affected.
-- **Every push to `main` deploys to production.** The `deploy` job in `.github/workflows/ci.yml` runs after all CI jobs pass. Use a branch + PR unless the user says to work on `main`.
-
 ## Commands
 
 ```bash
