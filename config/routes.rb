@@ -16,6 +16,10 @@ Rails.application.routes.draw do
 
   get "dashboard" => "dashboard#show"
   post "dashboard/refresh" => "dashboard#refresh", as: :refresh_dashboard
+  # A member's page; the id is their user id.
+  resources :participants, only: :show, constraints: { id: /\d+/ } do
+    post :refresh, on: :collection
+  end
   resource :settings, only: :show
   resources :goals, only: %i[ index create edit update destroy ]
   get "privacy" => "privacy#show"

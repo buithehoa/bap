@@ -9,6 +9,11 @@ module ApplicationHelper
     user.name.presence || user.email_address.presence || signed_in_as(user)
   end
 
+  # A member's name as the current user sees it. Never shows another member's email.
+  def participant_name(user)
+    user == Current.user ? account_name(user) : user.name.presence || "Bap member"
+  end
+
   # 12345.6 meters → "12.3 km"
   def format_distance(meters)
     "#{number_with_precision(meters / 1000.0, precision: 1)} km"
