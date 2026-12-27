@@ -39,6 +39,8 @@ class SignInTest < ApplicationSystemTestCase
   end
 
   test "the settings icon lines up with the right edge of the page, even with a long name on a phone" do
+    users(:one).goals.create!(activity_type: activity_types(:run), target: 10,
+      starts_on: Goal.current_period.begin, ends_on: Goal.current_period.end)
     [ [ 1200, "User One" ], [ 360, "Wolfeschlegelsteinhausenbergerdorff" * 2 ] ].each do |width, name|
       mock_google_auth(uid: users(:one).uid, name: name, email: users(:one).email_address)
       page.current_window.resize_to(width, 700)
@@ -48,9 +50,11 @@ class SignInTest < ApplicationSystemTestCase
       assert_text name
       icon, content, screen = evaluate_script(<<~JS)
         [ document.querySelector("a[aria-label='Settings'] svg").getBoundingClientRect().right,
-          document.querySelector("#this-week").getBoundingClientRect().right,
+          document.querySelector("#ranking").getBoundingClientRect().right,
           document.documentElement.clientWidth ]
       JS
+      corns = evaluate_script("document.querySelector('#you [role=img]').getBoundingClientRect().right")
+      assert_operator corns, :<=, content, "corns at #{width}px"
       assert_in_delta content, icon, 1, "at #{width}px"
       assert_operator icon, :<=, screen
       find("a[aria-label='Settings']").click
@@ -61,15 +65,16 @@ class SignInTest < ApplicationSystemTestCase
     page.current_window.resize_to(1400, 1400)
   end
 
-  test "the dashboard's icons are big enough to tap and line up on the right" do
+  test "the Settings and Refresh icons are big enough to tap and line up on the right" do
     mock_google_auth(uid: users(:one).uid, email: users(:one).email_address)
     page.current_window.resize_to(390, 700)
     visit root_path
     click_on "Sign in with Google"
     assert_current_path dashboard_path
-    assert_selector "#this-week"
-    content = evaluate_script("document.querySelector('#this-week').getBoundingClientRect().right")
-    [ "a[aria-label='Settings']", "button[aria-label='Refresh']" ].each do |selector|
+    { "#ranking" => "a[aria-label='Settings']", "#this-week" => "button[aria-label='Refresh']" }.each do |section, selector|
+      find("#you a.name").click if section == "#this-week"
+      assert_selector section
+      content = evaluate_script("document.querySelector('#{section}').getBoundingClientRect().right")
       width, height, icon_right = evaluate_script(<<~JS)
         (() => {
           const target = document.querySelector("#{selector}")
@@ -113,6 +118,7 @@ class SignInTest < ApplicationSystemTestCase
     visit root_path
     click_on "Sign in with Google"
     assert_current_path dashboard_path
+    find("#you a.name").click
     assert_selector "#no-activities"
     assert_equal "none", refresh_icon_animation
 

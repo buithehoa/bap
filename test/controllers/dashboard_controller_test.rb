@@ -7,56 +7,6 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Sign in to continue.", flash[:alert]
   end
 
-  test "shows the user's photo and name, without the email" do
-    sign_in_as users(:one)
-    get dashboard_path
-    assert_response :success
-    assert_select "img#avatar[src=?]", users(:one).image_url
-    assert_select "#account-name", "User One"
-    assert_select "main", text: /one@example.com/, count: 0
-  end
-
-  test "shows how the user signed in when there is no name or email" do
-    users(:facebook_no_email).update!(name: nil)
-    sign_in_as users(:facebook_no_email)
-    get dashboard_path
-    assert_select "#account-name", "Signed in with Facebook"
-  end
-
-  test "shows the email for users without a name, and no photo if there is none" do
-    sign_in_as users(:two)
-    get dashboard_path
-    assert_select "img#avatar", count: 0
-    assert_select "#account-name", "two@example.com"
-  end
-
-  test "shows this week's totals per activity group" do
-    stub_strava(:activities, [ strava_activity("Run", distance: 10_050, moving_time: 3_000),
-                               strava_activity("TrailRun", distance: 2_300, moving_time: 900),
-                               strava_activity("WeightTraining", moving_time: 5_400) ])
-    sign_in_as users(:one)
-    get dashboard_path
-    assert_select "#this-week h2", "This week"
-    assert_select "#this-week li.activity-total", 2
-    assert_select "#this-week li.activity-total", text: /Run\s*12.4 km/
-    assert_select "#this-week li.activity-total", text: /Strength\s*1h 30m/
-    assert_select "form[action=?] button[aria-label=Refresh] svg", refresh_dashboard_path
-  end
-
-  test "an empty week says so" do
-    sign_in_as users(:one)
-    get dashboard_path
-    assert_select "#no-activities", "No activities yet this week. 🌽"
-  end
-
-  test "Strava being down shows a message instead of an error page" do
-    stub_strava(:activities) { |*, **| raise StravaApi::Error, "502" }
-    sign_in_as users(:one)
-    get dashboard_path
-    assert_response :success
-    assert_select "#strava-unavailable", "Couldn't reach Strava. Try again in a few minutes."
-  end
-
   test "a revoked Strava connection is removed and the user is sent to connect again" do
     stub_strava(:activities) { |*, **| raise StravaApi::Unauthorized }
     sign_in_as users(:one)
@@ -65,80 +15,80 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Strava access was removed. Connect Strava again.", flash[:alert]
   end
 
-  test "refresh drops the cached week" do
+  test "ranks members by progress, with you at the top" do
+    progress(:one_strava, 6_400)
+    progress(:two_strava, 10_000)
+    progress(:facebook_no_email_strava, 8_500)
     sign_in_as users(:one)
-    expired = []
-    WeeklySummary.alias_method(:original_expire, :expire)
-    WeeklySummary.define_method(:expire) { expired << connection.id }
-    post refresh_dashboard_path
-    assert_redirected_to dashboard_path
-    assert_equal [ connections(:one_strava).id ], expired
+    get dashboard_path
+    rows = css_select("li.participant").map { |li| [ li.at_css(".rank").text.strip, li.at_css(".name").text.strip, li.at_css(".percent").text.strip ] }
+    assert_equal [ [ "3", "User One", "64%" ], [ "1", "Bap member", "100%" ], [ "2", "Facebook Person", "85%" ] ], rows
+    assert_select "li.participant:first-child#you [role=img][aria-label='3 of 5 corns']"
+    assert_select "#you .grayscale", 2
+    assert_select "li.participant a[href=?]", participant_path(users(:two))
+    assert_no_match "two@example.com", response.body
+    assert_select "#powered-by-strava"
+  end
+
+  test "members without goals or current totals are listed last, without a rank" do
+    progress(:one_strava, 0)
+    users(:two).goals.create!(activity_type: activity_types(:run), target: 10,
+      starts_on: Goal.current_period.begin, ends_on: Goal.current_period.end)
+    sign_in_as users(:one)
+    get dashboard_path
+    others = css_select("li.participant:not(#you)").map { |li| [ li.at_css(".rank").text.strip, li.at_css(".status").text.strip ] }
+    assert_equal [ [ "–", "Not updated yet" ], [ "–", "No goals this week" ] ], others
+    assert_select "#you .rank", "1"
+  end
+
+  test "without goals your own row links to Set Goals" do
+    sign_in_as users(:one)
+    get dashboard_path
+    assert_select "#you a[href=?]", goals_path, text: "Set Goals"
+  end
+
+  test "opening the dashboard updates only your own totals" do
+    tokens = []
+    stub_strava(:activities) { |token, **| tokens << token; [] }
+    sign_in_as users(:one)
+    get dashboard_path
+    assert_equal [ "access-one" ], tokens
+  end
+
+  test "when Strava is down the ranking still shows, with a message" do
+    stub_strava(:activities) { |*, **| raise StravaApi::Error, "502" }
+    sign_in_as users(:one)
+    get dashboard_path
+    assert_response :success
+    assert_select "#strava-unavailable"
+    assert_select "li.participant", 3
+  end
+
+  test "with Strava switched off, someone without a connection sees the others and no row of their own" do
+    original = Rails.configuration.x.strava_enabled
+    Rails.configuration.x.strava_enabled = false
+    sign_in_as users(:not_connected)
+    get dashboard_path
+    assert_response :success
+    assert_select "#you", count: 0
+    assert_select "li.participant", 3
   ensure
-    WeeklySummary.alias_method(:expire, :original_expire)
-    WeeklySummary.remove_method(:original_expire)
+    Rails.configuration.x.strava_enabled = original
   end
 
-  test "shows progress for goals, including ones not started" do
-    { "Run" => 15, "Swim" => 3, "Strength" => 1.5 }.each { |activity, target| add_goal(activity, target) }
-    stub_strava(:activities, [ strava_activity("Run", distance: 9_200), strava_activity("Ride", distance: 20_000),
-                               strava_activity("WeightTraining", moving_time: 7_200) ])
+  test "the settings icon stays on the dashboard" do
     sign_in_as users(:one)
     get dashboard_path
-    lines = css_select("#this-week li.activity-total").map { |li| li.text.squish }
-    assert_equal [ "Swim 0 / 3 km", "Ride 20.0 km", "Run 9.2 / 15 km", "Strength 🌽 2h 00m / 1.5 h" ], lines
-    assert_select "progress", 3
-    assert_select "progress[aria-label='Run goal'][value='9200'][max='15000']"
-    assert_select "progress[aria-label='Strength goal'][value='5400'][max='5400']"
+    assert_select "a[href=?][aria-label=Settings] svg", settings_path, 1
   end
 
-  test "a goal's bar is yellow until the target is met, then green" do
-    add_goal("Swim", 3)
-    { 2_999 => "amber", 3_000 => "green", 3_001 => "green" }.each do |meters, color|
-      stub_strava(:activities, [ strava_activity("Swim", distance: meters) ])
-      sign_in_as users(:one)
-      get dashboard_path
-      bar_colors = css_select("progress[aria-label='Swim goal']").sole["class"].scan(/bar\]:bg-(amber|green)|value\]:bg-(amber|green)/).flatten.compact.uniq
-      assert_equal [ color ], bar_colors, "#{meters} m of 3 km"
+  private
+    # A 10 km Run goal and this many meters run, saved just now.
+    def progress(connection, meters)
+      connection = connections(connection)
+      week = Goal.current_period
+      connection.user.goals.create!(activity_type: activity_types(:run), target: 10, starts_on: week.begin, ends_on: week.end)
+      connection.weekly_totals.create!(week_starts_on: week.begin, fetched_at: Time.current,
+        totals: [ { type: "Run", distance_m: meters, moving_time_s: 0 } ])
     end
-  end
-
-  test "goals show on a week without activities, but not other weeks' or other people's" do
-    add_goal("Yoga", 2)
-    add_goal("Run", 10, period: Goal.current_period.begin.prev_week.all_week)
-    add_goal("Swim", 3, user: users(:two))
-    sign_in_as users(:one)
-    get dashboard_path
-    assert_select "#no-activities", count: 0
-    assert_equal [ "Yoga 0m / 2 h" ], css_select("li.activity-total").map { |li| li.text.squish }
-  end
-
-  test "renaming or regrouping an activity type keeps goals and totals together" do
-    add_goal("Strength", 4)
-    activity_types(:strength).update!(name: "Gym")
-    ProviderActivityType.create!(activity_type: activity_types(:strength), provider: "strava", provider_type: "Crossfit")
-    stub_strava(:activities, [ strava_activity("WeightTraining", moving_time: 3_600), strava_activity("Crossfit", moving_time: 1_800) ])
-    sign_in_as users(:one)
-    get dashboard_path
-    assert_equal [ "Gym 1h 30m / 4 h" ], css_select("li.activity-total").map { |li| li.text.squish }
-  end
-
-  test "Set Goals is the only button; disconnecting and logging out live in settings" do
-    sign_in_as users(:one)
-    get dashboard_path
-    assert_select "a[href=?]", goals_path, text: "Set Goals"
-    assert_select "form[action=?]", connection_path("strava"), count: 0
-    assert_select "form[action=?]", session_path, count: 0
-  end
-
-  test "a settings icon follows the name or email" do
-    [ users(:one), users(:two) ].each do |user|
-      sign_in_as user
-      get dashboard_path
-      assert_select "#account-name + a[href=?][aria-label=Settings] svg", settings_path, 1
-    end
-  end
-
-  def add_goal(activity, target, user: users(:one), period: Goal.current_period)
-    user.goals.create!(activity_type: ActivityType.find_by!(name: activity), target: target, starts_on: period.begin, ends_on: period.end)
-  end
 end

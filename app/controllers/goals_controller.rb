@@ -1,4 +1,4 @@
-# The user's goals for the current week. Never calls Strava; the dashboard shows progress.
+# The user's goals for the current week. Never calls Strava; progress shows on the dashboard and the member page.
 class GoalsController < ApplicationController
   before_action :set_goal, only: %i[ edit update destroy ]
 

@@ -6,6 +6,7 @@ class GoalsTest < ApplicationSystemTestCase
     mock_google_auth(uid: users(:one).uid, email: users(:one).email_address)
     visit root_path
     click_on "Sign in with Google"
+    find("#you a.name").click
     click_on "Set Goals"
 
     select "Run (km)", from: "Activity"
@@ -20,6 +21,8 @@ class GoalsTest < ApplicationSystemTestCase
     assert_text "12.5 km"
 
     find("a[aria-label='Back to dashboard']").click
+    assert_selector "#you", text: "73%"
+    find("#you a.name").click
     assert_text "9.2 / 12.5 km"
 
     click_on "Set Goals"

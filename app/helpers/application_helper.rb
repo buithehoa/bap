@@ -45,13 +45,20 @@ module ApplicationHelper
     "#{activity_type.name} (#{activity_type.distance? ? "km" : "hours"})"
   end
 
-  # A dashboard line: "9.2 / 15 km", "1h 30m / 4 h", or just the total without a goal.
+  # A member page line: "9.2 / 15 km", "1h 30m / 4 h", or just the total without a goal.
   def format_progress(line)
     done = line.row.show_distance? ? format_distance(line.amount) : format_duration(line.amount)
     return done unless line.goal
 
     done = number_with_precision(line.amount / 1000.0, precision: 1, strip_insignificant_zeros: true) if line.goal.distance?
     "#{done} / #{format_target(line.goal)}"
+  end
+
+  # Five corns, the ones past count greyed out.
+  def corns(count)
+    tag.span role: "img", aria: { label: "#{count} of #{Participant::CORNS} corns" }, class: "whitespace-nowrap" do
+      safe_join(Array.new(Participant::CORNS) { |i| tag.span("🌽", class: ("grayscale opacity-30" if i >= count)) })
+    end
   end
 
   # Facebook Login is offered only when FACEBOOK_APP_ID is set (see config/initializers/omniauth.rb).

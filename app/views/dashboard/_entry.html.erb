@@ -1,0 +1,33 @@
+<%# One member in the ranking. The name's link covers the whole row. %>
+<%# locals: (entry:, you:, **) %>
+<% participant = entry.participant %>
+<%= tag.li id: ("you" if you), class: [ "participant relative flex items-center gap-3 px-4 py-3", you ? "bg-amber-50 hover:bg-amber-100" : "hover:bg-gray-50" ] do %>
+  <span class="rank w-6 shrink-0 text-center font-semibold tabular-nums text-gray-500"><%= entry.rank || "–" %></span>
+  <% if participant.user.image_url.present? %>
+    <%= tag.img src: participant.user.image_url, alt: "", width: 40, height: 40,
+          class: "size-10 shrink-0 rounded-full", referrerpolicy: "no-referrer" %>
+  <% else %>
+    <span class="size-10 shrink-0 rounded-full bg-gray-200" aria-hidden="true"></span>
+  <% end %>
+  <div class="min-w-0 flex-1 sm:flex sm:items-center sm:justify-between sm:gap-4">
+    <div class="min-w-0">
+      <%= link_to participant_name(participant.user), participant_path(participant.user), class: "name font-medium wrap-anywhere after:absolute after:inset-0" %>
+      <% if participant.updated_at %>
+        <p class="text-xs text-gray-500">Updated <%= time_ago_in_words(participant.updated_at) %> ago</p>
+      <% end %>
+    </div>
+    <% if participant.progress %>
+      <p class="flex shrink-0 items-center gap-2">
+        <%= corns(participant.corns) %>
+        <span class="percent w-12 text-right tabular-nums"><%= participant.percent %>%</span>
+      </p>
+    <% else %>
+      <p class="shrink-0 text-sm text-gray-500">
+        <span class="status"><%= participant.goals.empty? ? "No goals this week" : "Not updated yet" %></span>
+        <% if you && participant.goals.empty? %>
+          · <%= link_to "Set Goals", goals_path, class: "relative z-10 underline underline-offset-2 hover:text-gray-900" %>
+        <% end %>
+      </p>
+    <% end %>
+  </div>
+<% end %>
