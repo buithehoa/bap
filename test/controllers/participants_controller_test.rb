@@ -1,6 +1,17 @@
 require "test_helper"
 
 class ParticipantsControllerTest < ActionDispatch::IntegrationTest
+  test "a distance goal looks finished only once it is" do
+    add_goal("Run", 10)
+    { 9_990 => "Run 9.9 / 10 km", 10_000 => "Run 🌽 10 / 10 km", 10_060 => "Run 🌽 10.1 / 10 km" }.each do |meters, line|
+      WeeklyTotal.delete_all
+      stub_strava(:activities, [ strava_activity("Run", distance: meters) ])
+      sign_in_as users(:one)
+      get participant_path(users(:one))
+      assert_equal line, css_select("li.activity-total").sole.text.squish
+    end
+  end
+
   test "a member whose sign-in sends no name is never shown by their email" do
     mock_google_auth(uid: users(:two).uid, email: "two@example.com")
     get "/auth/google_oauth2/callback"
