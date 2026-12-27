@@ -28,6 +28,33 @@ class WeeklySummary
     end
   end
 
+  # Saved totals as rows: Swim, Ride, Run first, then the rest by name.
+  # activity_types is ProviderActivityType.lookup("strava").
+  def self.rows(totals, activity_types)
+    totals
+      .group_by { |total| activity_types[total["type"]] || total["type"] }
+      .map { |key, group| build_row(key, group) }
+      .sort_by(&:sort_key)
+  end
+
+  # key is an ActivityType, or Strava's own type name.
+  def self.build_row(key, totals)
+    activity_type = key if key.is_a?(ActivityType)
+    distance = totals.sum { |total| total["distance_m"] }
+    Row.new(name: activity_type&.name || key.underscore.titleize.presence || "Other",
+            distance_m: distance, moving_time_s: totals.sum { |total| total["moving_time_s"] },
+            show_distance: activity_type ? activity_type.distance? : show_distance?(key, distance),
+            activity_type: activity_type)
+  end
+
+  def self.show_distance?(strava_type, distance)
+    return true if DISTANCE_TYPES.include?(strava_type)
+    return false if TIME_TYPES.include?(strava_type)
+    distance.positive? # a type Strava added after this list
+  end
+
+  private_class_method :build_row, :show_distance?
+
   attr_reader :connection, :week_start, :now
 
   def initialize(connection, now: Time.current)
@@ -39,12 +66,7 @@ class WeeklySummary
   # Swim, Ride, Run first, then the rest by name. Raises StravaApi::Error (nothing cached) if Strava fails.
   def rows
     totals = Rails.cache.fetch(cache_key, expires_in: CACHE_FOR) { strava_totals }
-    activity_types = ProviderActivityType.lookup("strava")
-
-    totals
-      .group_by { |total| activity_types[total[:type]] || total[:type] }
-      .map { |key, group| build_row(key, group) }
-      .sort_by(&:sort_key)
+    self.class.rows(totals.map(&:stringify_keys), ProviderActivityType.lookup("strava"))
   end
 
   def expire
@@ -72,21 +94,5 @@ class WeeklySummary
     def started_this_week?(activity)
       started = Time.zone.parse(activity["start_date"].to_s)
       started.present? && started >= week_start
-    end
-
-    # key is an ActivityType, or Strava's own type name.
-    def build_row(key, totals)
-      activity_type = key if key.is_a?(ActivityType)
-      distance = totals.sum { |total| total[:distance_m] }
-      Row.new(name: activity_type&.name || key.underscore.titleize.presence || "Other",
-              distance_m: distance, moving_time_s: totals.sum { |total| total[:moving_time_s] },
-              show_distance: activity_type ? activity_type.distance? : show_distance?(key, distance),
-              activity_type: activity_type)
-    end
-
-    def show_distance?(strava_type, distance)
-      return true if DISTANCE_TYPES.include?(strava_type)
-      return false if TIME_TYPES.include?(strava_type)
-      distance.positive? # a type Strava added after this list
     end
 end
