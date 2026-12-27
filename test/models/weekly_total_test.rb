@@ -8,6 +8,11 @@ class WeeklyTotalTest < ActiveSupport::TestCase
     @connection.update!(expires_at: 2.weeks.from_now)
   end
 
+  test "the database deletes totals with their connection, even without the model's help" do
+    WeeklyTotal.refresh!(@connection)
+    assert_difference("WeeklyTotal.count", -2) { Connection.where(id: @connection.id).delete_all }
+  end
+
   test "one request saves this week and last week, one entry per Strava type" do
     asked = []
     stub_strava(:activities) do |_token, after:, before:|

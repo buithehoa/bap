@@ -11,7 +11,7 @@ module ApplicationHelper
 
   # A member's name as the current user sees it. Never shows another member's email.
   def participant_name(user)
-    user == Current.user ? account_name(user) : user.name.presence || "Bap member"
+    user == Current.user ? account_name(user) : user.public_name || "Bap member"
   end
 
   # 12345.6 meters → "12.3 km"
