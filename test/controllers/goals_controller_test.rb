@@ -96,9 +96,9 @@ class GoalsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#add-goal form", count: 0
   end
 
-  test "links back to the dashboard once, at the top" do
+  test "links back to your own page once, at the top" do
     get goals_path
-    assert_select "a[href=?]", dashboard_path, 1
-    assert_select "a[href=?][aria-label='Back to dashboard'] + h1", dashboard_path, text: "Goals"
+    assert_select "a[href=?]", participant_path(users(:one)), 1
+    assert_select "a[href=?][aria-label='Back to your page'] + h1", participant_path(users(:one)), text: "Goals"
   end
 end

@@ -95,12 +95,12 @@ class SignInTest < ApplicationSystemTestCase
     visit root_path
     click_on "Sign in with Google"
     assert_current_path dashboard_path
-    [ settings_path, goals_path ].each do |path|
+    { settings_path => "Back to dashboard", goals_path => "Back to your page" }.each do |path, label|
       visit path
-      assert_selector "a[aria-label='Back to dashboard']"
+      assert_selector "a[aria-label='#{label}']"
       width, height, icon_left, content_left = evaluate_script(<<~JS)
         (() => {
-          const link = document.querySelector("a[aria-label='Back to dashboard']")
+          const link = document.querySelector("a[aria-label='#{label}']")
           const box = link.getBoundingClientRect()
           return [ box.width, box.height, link.querySelector("svg").getBoundingClientRect().left,
                    document.querySelector("main > div").getBoundingClientRect().left ]
