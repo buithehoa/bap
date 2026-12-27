@@ -4,6 +4,7 @@ class Connection < ApplicationRecord
   PROVIDERS = %w[ strava ].freeze
 
   belongs_to :user
+  has_many :weekly_totals, dependent: :delete_all
 
   encrypts :access_token, :refresh_token
 
