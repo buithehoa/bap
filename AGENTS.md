@@ -8,6 +8,8 @@ Machine-specific notes (account names, local paths) live in `AGENTS.local.md` ne
 
 @AGENTS.local.md
 
+Ideas and upcoming work are in `docs/superpowers/ideas.md`. It is gitignored and may not exist. Read it when asked what's next, add ideas the user wants to keep, and remove items once they are released.
+
 ## Environment gotchas
 
 - **Ruby comes from rvm, not mise.** `.ruby-version` is `ruby-4.0.10`. A non-interactive tool shell can resolve `ruby`/`bundle` to a mise shim that errors with "No version is set for shim: ruby". Run Ruby commands via `bash -ilc 'cd <repo> && …'` or `~/.rvm/rubies/ruby-4.0.10/bin/ruby`.
