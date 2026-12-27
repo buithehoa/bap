@@ -20,11 +20,17 @@ class User < ApplicationRecord
     PROVIDER_NAMES.fetch(provider)
   end
 
+  # The name other members may see: nil when it is missing or is really an email address.
+  def public_name
+    name.presence unless name.to_s.strip.match?(URI::MailTo::EMAIL_REGEXP)
+  end
+
   # Finds the user by the provider's stable account id, or creates one, and
   # overwrites the profile with what the provider reports now (including nil).
   def self.from_omniauth!(auth)
     find_or_initialize_by(provider: auth.provider, uid: auth.uid).tap do |user|
-      user.update!(name: auth.info.name, email_address: auth.info.email, image_url: auth.info.image)
+      # [:name] because OmniAuth's info.name falls back to the email.
+      user.update!(name: auth.info[:name], email_address: auth.info.email, image_url: auth.info.image)
     end
   end
 end

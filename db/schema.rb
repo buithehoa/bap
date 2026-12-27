@@ -93,5 +93,5 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_100000) do
   add_foreign_key "goals", "users"
   add_foreign_key "provider_activity_types", "activity_types"
   add_foreign_key "sessions", "users"
-  add_foreign_key "weekly_totals", "connections"
+  add_foreign_key "weekly_totals", "connections", on_delete: :cascade
 end

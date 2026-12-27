@@ -1,6 +1,23 @@
 require "test_helper"
 
 class ParticipantsControllerTest < ActionDispatch::IntegrationTest
+  test "a member whose sign-in sends no name is never shown by their email" do
+    mock_google_auth(uid: users(:two).uid, email: "two@example.com")
+    get "/auth/google_oauth2/callback"
+    assert_nil users(:two).reload.name
+
+    [ nil, "Two@Example.com" ].each do |saved_name| # sign-in used to save the email as the name
+      users(:two).update!(name: saved_name)
+      sign_in_as users(:one)
+      [ dashboard_path, participant_path(users(:two)) ].each do |path|
+        get path
+        assert_response :success
+        assert_no_match(/two@example.com/i, response.body)
+        assert_select "main", text: /Bap member/
+      end
+    end
+  end
+
   test "shows this week's totals per activity group" do
     stub_strava(:activities, [ strava_activity("Run", distance: 10_050, moving_time: 3_000),
                                strava_activity("TrailRun", distance: 2_300, moving_time: 900),

@@ -20,7 +20,7 @@ class Ranking
   private
     # By name whatever its case; nameless members after the named ones.
     def name_key(participant)
-      name = participant.user.name.to_s.downcase
+      name = participant.user.public_name.to_s.downcase
       [ name.empty? ? 1 : 0, name, participant.user.id ]
     end
 end

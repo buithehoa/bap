@@ -26,7 +26,8 @@ class RefreshWeeklyTotalsJobTest < ActiveSupport::TestCase
     require "fugit"
     task = YAML.load_file(Rails.root.join("config/recurring.yml")).dig("production", "refresh_weekly_totals")
     assert_equal "RefreshWeeklyTotalsJob", task["class"]
-    assert_equal "04:00 +0700", Fugit.parse(task["schedule"]).next_time.strftime("%H:%M %z")
+    next_run = Time.zone.at(Fugit.parse(task["schedule"]).next_time.to_i) # Time.zone is Vietnam, whatever the machine's zone
+    assert_equal "04:00 +0700", next_run.strftime("%H:%M %z")
   end
 
   test "the first production deploy queues one refresh, and other environments don't" do
