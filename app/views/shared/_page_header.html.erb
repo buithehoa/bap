@@ -1,7 +1,7 @@
-<%# A page's title with an arrow back to the dashboard. %>
-<%# locals: (title:) %>
+<%# A page's title with a back arrow, to the dashboard unless the page says otherwise. %>
+<%# locals: (title:, back_path: dashboard_path, back_label: "Back to dashboard") %>
 <div class="flex items-center gap-1">
-  <%= link_to dashboard_path, aria: { label: "Back to dashboard" }, title: "Back to dashboard",
+  <%= link_to back_path, aria: { label: back_label }, title: back_label,
         class: "-my-1 -ml-3 rounded-full p-3 text-gray-600 hover:bg-gray-100 hover:text-gray-900" do %>
     <%= icon "arrow-left", class: "size-6", aria: { hidden: true } %>
   <% end %>

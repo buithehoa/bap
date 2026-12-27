@@ -3,7 +3,7 @@
 <div class="w-full max-w-xl">
   <%= render "shared/flash", css: "mb-4" %>
 
-  <%= render "shared/page_header", title: "Goals" %>
+  <%= render "shared/page_header", title: "Goals", back_path: participant_path(Current.user), back_label: "Back to your page" %>
   <p id="goal-period" class="mt-1 text-gray-600"><%= format_period(@period) %></p>
 
   <% if @goals.empty? %>

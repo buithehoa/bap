@@ -45,6 +45,7 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
     sign_in_as users(:one)
     get dashboard_path
     assert_select "#you a[href=?]", goals_path, text: "Set Goals"
+    assert_select "a[href=?]", goals_path, 1 # the other members have no goals either
   end
 
   test "opening the dashboard updates only your own totals" do

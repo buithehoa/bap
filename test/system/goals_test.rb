@@ -20,10 +20,11 @@ class GoalsTest < ApplicationSystemTestCase
     click_on "Save"
     assert_text "12.5 km"
 
+    find("a[aria-label='Back to your page']").click
+    assert_text "9.2 / 12.5 km"
     find("a[aria-label='Back to dashboard']").click
     assert_selector "#you", text: "73%"
     find("#you a.name").click
-    assert_text "9.2 / 12.5 km"
 
     click_on "Set Goals"
     accept_confirm { find("button[aria-label='Delete Run goal']").click }
