@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_23_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_27_090000) do
   create_table "activity_types", force: :cascade do |t|
     t.string "code", null: false
     t.string "name", null: false
@@ -78,9 +78,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_23_130000) do
     t.index ["provider", "uid"], name: "index_users_on_provider_and_uid", unique: true
   end
 
+  create_table "weekly_totals", force: :cascade do |t|
+    t.integer "connection_id", null: false
+    t.date "week_starts_on", null: false
+    t.json "totals", null: false
+    t.datetime "fetched_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["connection_id", "week_starts_on"], name: "index_weekly_totals_on_connection_id_and_week_starts_on", unique: true
+  end
+
   add_foreign_key "connections", "users"
   add_foreign_key "goals", "activity_types"
   add_foreign_key "goals", "users"
   add_foreign_key "provider_activity_types", "activity_types"
   add_foreign_key "sessions", "users"
+  add_foreign_key "weekly_totals", "connections"
 end
