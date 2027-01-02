@@ -38,12 +38,14 @@ class Participant
   # Toward the whole week's goals: the average, from 0 to 1, each goal counting for at most 1.
   # nil without goals or without current totals.
   def progress
-    average(&:progress)
+    average(goals, &:progress)
   end
 
   # The same toward what is due next: the COTs until the cutoff, then the Totals.
+  # Before the cutoff, goals with a COT of 0 are left out, unless that is all of them: then
+  # the Totals count from the start, so nobody is at 100% without a workout.
   def due_progress
-    average(&:due_progress)
+    average(goals.reject(&:nothing_due_yet?).presence || goals, &:due_progress)
   end
 
   # Of what is due next. Rounded down, so 100% means every goal's COT (or Total) is reached.
@@ -57,9 +59,9 @@ class Participant
   end
 
   private
-    def average(&progress)
+    def average(goals, &progress)
       return if goals.empty? || updated_at.nil?
 
-      lines.filter_map(&progress).sum / goals.size
+      lines.select { |line| goals.include?(line.goal) }.sum(&progress) / goals.size
     end
 end
