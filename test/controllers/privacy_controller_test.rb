@@ -45,6 +45,8 @@ class PrivacyControllerTest < ActionDispatch::IntegrationTest
     get privacy_path
     assert_select "section[lang=en] li#goals", text: /target/
     assert_select "section[lang=vi] li#goals-vi", text: /mục tiêu/
+    assert_select "section[lang=en] li#goals", text: /miss a goal, Bap saves/
+    assert_select "section[lang=vi] li#goals-vi", text: /không đạt mục tiêu, Bap lưu lại/
   end
 
   test "privacy policy says members see each other's progress and totals are saved" do
