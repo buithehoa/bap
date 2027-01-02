@@ -15,30 +15,51 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
     assert_equal "Strava access was removed. Connect Strava again.", flash[:alert]
   end
 
-  test "ranks members by progress, with you at the top" do
+  test "lists everyone by progress, highest first, with your row highlighted in its place" do
     progress(:one_strava, 6_400)
     progress(:two_strava, 10_000)
     progress(:facebook_no_email_strava, 8_500)
     sign_in_as users(:one)
     get dashboard_path
-    rows = css_select("li.participant").map { |li| [ li.at_css(".rank").text.strip, li.at_css(".name").text.strip, li.at_css(".percent").text.strip ] }
-    assert_equal [ [ "3", "User One", "64%" ], [ "1", "Bap member", "100%" ], [ "2", "Facebook Person", "85%" ] ], rows
-    assert_select "li.participant:first-child#you [role=img][aria-label='3 of 5 corns']"
+    rows = css_select("li.participant").map { |li| [ li.at_css(".name").text.strip, li.at_css(".percent").text.strip ] }
+    assert_equal [ [ "Bap member", "100%" ], [ "Facebook Person", "85%" ], [ "User One", "64%" ] ], rows
+    assert_select "li.participant:last-child#you.bg-amber-50 [role=img][aria-label='3 of 5 corns']"
+    assert_select "li.participant.bg-amber-50", 1
     assert_select "#you .grayscale", 2
     assert_select "li.participant a[href=?]", participant_path(users(:two))
     assert_no_match "two@example.com", response.body
     assert_select "#powered-by-strava"
   end
 
-  test "members without goals or current totals are listed last, without a rank" do
+  test "the circle fills with the percentage and becomes a green check only at 100%" do
+    { 0 => 0, 2_500 => 25, 9_990 => 99 }.each do |meters, percent|
+      show_own_progress(meters)
+      assert_select "#you .percent", "#{percent}%"
+      assert_select "#you .percent circle[pathLength='100'][stroke-dasharray='#{percent} 100']", 1
+      assert_select "#you .check", 0
+    end
+    show_own_progress(10_000)
+    assert_select "#you .percent .check.bg-green-500 svg", 1
+    assert_select "#you .percent .sr-only", "100%"
+    assert_select "#you .percent circle", 0
+  end
+
+  test "the dashboard doesn't say when totals were updated" do
+    show_own_progress(5_000)
+    assert_select "#you .percent", "50%"
+    assert_select "#ranking", text: /Updated/, count: 0
+  end
+
+  test "members without goals or current totals are listed last, with an empty circle" do
     progress(:one_strava, 0)
     users(:two).goals.create!(activity_type: activity_types(:run), target: 10, target_cot: 1,
       starts_on: Goal.current_period.begin, ends_on: Goal.current_period.end)
     sign_in_as users(:one)
     get dashboard_path
-    others = css_select("li.participant:not(#you)").map { |li| [ li.at_css(".rank").text.strip, li.at_css(".status").text.strip ] }
+    others = css_select("li.participant:not(#you)").map { |li| [ li.at_css(".percent").text.strip, li.at_css(".status").text.strip ] }
     assert_equal [ [ "–", "Not updated yet" ], [ "–", "No goals this week" ] ], others
-    assert_select "#you .rank", "1"
+    assert_select "li.participant:not(#you) circle", 2 # the grey track only
+    assert_select "li.participant:first-child#you .percent", "0%"
   end
 
   test "without goals your own row links to Set Goals" do
@@ -84,6 +105,15 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
   end
 
   private
+    # Opens the dashboard as user one with this many meters of a 10 km goal.
+    def show_own_progress(meters)
+      users(:one).goals.delete_all
+      WeeklyTotal.delete_all
+      progress(:one_strava, meters)
+      sign_in_as users(:one)
+      get dashboard_path
+    end
+
     # A 10 km Run goal and this many meters run, saved just now.
     def progress(connection, meters)
       connection = connections(connection)

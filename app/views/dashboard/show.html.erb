@@ -17,8 +17,7 @@
   <% end %>
 
   <ul id="ranking" class="mt-6 divide-y divide-gray-100 overflow-hidden rounded-lg border border-gray-200">
-    <%= render partial: "entry", collection: @you, locals: { you: true } %>
-    <%= render partial: "entry", collection: @others, locals: { you: false } %>
+    <%= render partial: "participant", collection: @participants %>
   </ul>
 
   <%# Strava's guidelines: show "Powered by Strava" wherever the app uses Strava data. %>
