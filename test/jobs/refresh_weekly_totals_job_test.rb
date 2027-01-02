@@ -54,12 +54,13 @@ class RefreshWeeklyTotalsJobTest < ActiveSupport::TestCase
     assert_difference("WeeklyTotal.count", -1) { RefreshWeeklyTotalsJob.perform_now }
   end
 
-  test "runs every day at 04:00 Vietnam time" do
+  test "runs four times a day, Vietnam time" do
     require "fugit"
     task = YAML.load_file(Rails.root.join("config/recurring.yml")).dig("production", "refresh_weekly_totals")
     assert_equal "RefreshWeeklyTotalsJob", task["class"]
-    next_run = Time.zone.at(Fugit.parse(task["schedule"]).next_time.to_i) # Time.zone is Vietnam, whatever the machine's zone
-    assert_equal "04:00 +0700", next_run.strftime("%H:%M %z")
+    runs = Fugit.parse(task["schedule"]).next(Time.zone.local(2026, 12, 25, 0, 0)).take(5)
+      .map { |run| Time.zone.at(run.to_i).strftime("%a %H:%M %z") } # Time.zone is Vietnam, whatever the machine's zone
+    assert_equal [ "Fri 07:00 +0700", "Fri 12:00 +0700", "Fri 17:00 +0700", "Fri 22:00 +0700", "Sat 07:00 +0700" ], runs
   end
 
   test "the first production deploy queues one refresh, and other environments don't" do
