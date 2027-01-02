@@ -22,10 +22,30 @@ class RefreshWeeklyTotalsJobTest < ActiveSupport::TestCase
       raise StravaApi::Unauthorized if token == "access-two"
       [ strava_activity("Run", distance: 5_000) ]
     end
-    RefreshWeeklyTotalsJob.perform_now
+    assert_no_enqueued_jobs { RefreshWeeklyTotalsJob.perform_now } # the next scheduled update covers the 502
     assert_equal [ connections(:facebook_no_email_strava) ], WeeklyTotal.current.map(&:connection)
     assert Connection.exists?(connections(:one_strava).id)
     assert_not Connection.exists?(revoked.id)
+  end
+
+  test "stops at Strava's request limit and continues with the rest 15 minutes later" do
+    freeze_time
+    first, second, third = Connection.order(:id).to_a
+    asked = []
+    stub_strava(:activities) do |token, **|
+      asked << token
+      raise StravaApi::RateLimited, "429" if token == second.access_token
+      []
+    end
+    assert_enqueued_with(job: RefreshWeeklyTotalsJob, args: [ [ second.id, third.id ] ], at: 15.minutes.from_now) do
+      RefreshWeeklyTotalsJob.perform_now
+    end
+    assert_equal [ first, second ].map(&:access_token), asked
+
+    asked.clear
+    stub_strava(:activities) { |token, **| asked << token; [] }
+    assert_no_enqueued_jobs { RefreshWeeklyTotalsJob.perform_now([ second.id, third.id ]) }
+    assert_equal [ second, third ].map(&:access_token), asked
   end
 
   test "deletes outdated totals" do

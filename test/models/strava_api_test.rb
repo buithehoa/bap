@@ -85,6 +85,18 @@ class StravaApiTest < ActiveSupport::TestCase
     end
   end
 
+  test "429 means the request limit is reached, an outage doesn't" do
+    calls = [ -> { StravaApi.activities("t", after: 0, before: 1) }, -> { StravaApi.refresh("r") } ]
+    calls.each do |call|
+      with_strava_responses(response(Net::HTTPTooManyRequests, 429, { "message" => "Rate Limit Exceeded" })) do
+        assert_raises(StravaApi::RateLimited, &call)
+      end
+      with_strava_responses(response(Net::HTTPBadGateway, 502, "<html>")) do
+        assert_not_kind_of StravaApi::RateLimited, assert_raises(StravaApi::Error, &call)
+      end
+    end
+  end
+
   test "activities: 401 means the token is dead, anything else is an error" do
     with_strava_responses(response(Net::HTTPUnauthorized, 401, { "message" => "Authorization Error" })) do
       assert_raises(StravaApi::Unauthorized) { StravaApi.activities("t", after: 0, before: 1) }

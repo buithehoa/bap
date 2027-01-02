@@ -7,6 +7,9 @@ module StravaApi
   class Error < StandardError; end
   # The athlete's tokens are dead (e.g. they removed Bap in Strava's settings).
   class Unauthorized < Error; end
+  # Bap used up its requests for these 15 minutes or for the day, for every athlete.
+  # https://developers.strava.com/docs/rate-limits/
+  class RateLimited < Error; end
 
   HOST = "www.strava.com"
   PER_PAGE = 200
@@ -33,6 +36,7 @@ module StravaApi
     request.set_form_data(client_id: client_id, client_secret: client_secret,
                           grant_type: "refresh_token", refresh_token: refresh_token)
     response = perform(request)
+    raise RateLimited, "Strava request limit reached" if response.is_a?(Net::HTTPTooManyRequests)
     body = parse(response)
     return body.slice("access_token", "refresh_token", "expires_at") if response.is_a?(Net::HTTPOK)
 
@@ -55,6 +59,7 @@ module StravaApi
       request["Authorization"] = "Bearer #{access_token}"
       response = perform(request)
       raise Unauthorized, "Strava rejected the access token" if response.is_a?(Net::HTTPUnauthorized)
+      raise RateLimited, "Strava request limit reached" if response.is_a?(Net::HTTPTooManyRequests)
       raise Error, "Strava activities failed: HTTP #{response.code}" unless response.is_a?(Net::HTTPOK)
 
       batch = parse(response)
