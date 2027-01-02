@@ -43,11 +43,12 @@ class WeeklyTotal < ApplicationRecord
     this_week(started) if started
   end
 
+  # One entry per Strava type, as saved in totals.
   def self.sum_by_type(activities)
     activities.group_by { |a| (a["sport_type"].presence || a["type"]).to_s }.map do |type, group|
-      { type: type, distance_m: group.sum { |a| a["distance"].to_f }, moving_time_s: group.sum { |a| a["moving_time"].to_i } }
+      { "type" => type, "distance_m" => group.sum { |a| a["distance"].to_f }, "moving_time_s" => group.sum { |a| a["moving_time"].to_i } }
     end
   end
 
-  private_class_method :week_of, :sum_by_type
+  private_class_method :week_of
 end

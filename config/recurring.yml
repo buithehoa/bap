@@ -16,3 +16,12 @@ production:
   refresh_weekly_totals:
     class: RefreshWeeklyTotalsJob
     schedule: "0 4 * * * Asia/Ho_Chi_Minh"
+  # Just after the COT (day 4 of the week) and just after the week.
+  record_missed_cot:
+    class: RecordMissedGoalsJob
+    args: [ cot ]
+    schedule: "5 0 * * 5 Asia/Ho_Chi_Minh"
+  record_missed_total:
+    class: RecordMissedGoalsJob
+    args: [ total ]
+    schedule: "5 0 * * 1 Asia/Ho_Chi_Minh"
