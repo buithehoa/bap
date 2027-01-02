@@ -84,8 +84,12 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
     assert_select "li.participant:first-child#you .percent", "0%"
   end
 
-  test "without goals your own row links to Set Goals" do
+  test "without goals your own row links to Set Goals, on Mondays only" do
     sign_in_as users(:one)
+    get dashboard_path
+    assert_select "#you .status", "No goals this week"
+    assert_select "a[href=?]", goals_path, count: 0
+    travel_to Time.zone.local(2026, 12, 21, 10, 0)
     get dashboard_path
     assert_select "#you a[href=?]", goals_path, text: "Set Goals"
     assert_select "a[href=?]", goals_path, 1 # the other members have no goals either

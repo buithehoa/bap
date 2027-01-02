@@ -17,7 +17,7 @@
     <% else %>
       <p class="shrink-0 text-sm text-gray-500">
         <span class="status"><%= participant.goals.empty? ? "No goals this week" : "Not updated yet" %></span>
-        <% if you && participant.goals.empty? %>
+        <% if you && participant.goals.empty? && Goal.setting_open? %>
           · <%= link_to "Set Goals", goals_path, class: "relative z-10 whitespace-nowrap underline underline-offset-2 hover:text-gray-900" %>
         <% end %>
       </p>

@@ -87,6 +87,7 @@ class SignInTest < ApplicationSystemTestCase
   end
 
   test "Set Goals stays on one line on a narrow phone" do
+    travel_to Time.zone.local(2026, 12, 21, 10, 0) # a Monday, when goals can be set
     mock_google_auth(uid: users(:one).uid, email: users(:one).email_address)
     page.current_window.resize_to(360, 700)
     visit root_path

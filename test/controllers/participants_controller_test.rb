@@ -124,11 +124,14 @@ class ParticipantsControllerTest < ActionDispatch::IntegrationTest
     assert_select "#not-updated", "Not updated yet."
   end
 
-  test "your own page has Refresh and Set Goals" do
+  test "your own page has Refresh, and Set Goals on Mondays only" do
     sign_in_as users(:one)
-    get participant_path(users(:one))
-    assert_select "form[action=?] button[aria-label=Refresh] svg", refresh_participants_path
-    assert_select "a[href=?]", goals_path, text: "Set Goals"
+    { 21 => 1, 22 => 0 }.each do |day, links|
+      travel_to Time.zone.local(2026, 12, day, 10, 0)
+      get participant_path(users(:one))
+      assert_select "form[action=?] button[aria-label=Refresh] svg", refresh_participants_path
+      assert_select "a[href=?]", goals_path, text: "Set Goals", count: links
+    end
   end
 
   test "when Strava is down your saved totals still show, with a message" do

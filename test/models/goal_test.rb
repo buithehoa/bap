@@ -84,4 +84,20 @@ class GoalTest < ActiveSupport::TestCase
     assert_no_difference("Goal.count") { connections(:one_strava).destroy! }
     assert_difference("Goal.count", -1) { users(:one).reload.destroy! }
   end
+
+  test "goals can be set all Monday, Vietnam time, and only this week's can be changed" do
+    monday = Date.new(2026, 12, 21)
+    this_week, last_week = [ monday, monday - 7 ].map { |day| Goal.new(starts_on: day, ends_on: day + 6) }
+    { [ 20, 23, 59, 59 ] => false, [ 21, 0, 0, 0 ] => true, [ 21, 23, 59, 59 ] => true, [ 22, 0, 0, 0 ] => false }.each do |time, open|
+      travel_to Time.zone.local(2026, 12, *time)
+      assert_equal [ open, open, false ], [ Goal.setting_open?, this_week.changeable?, last_week.changeable? ], time.inspect
+    end
+  end
+
+  test "the cutoff is the end of the COT day or of the week, in Vietnam time" do
+    week = Date.new(2026, 12, 21)..Date.new(2026, 12, 27)
+    assert_equal Time.zone.local(2026, 12, 24).end_of_day, Goal.cutoff("cot", week)
+    assert_equal Time.zone.local(2026, 12, 27).end_of_day, Goal.cutoff("total", week)
+    assert_raises(ArgumentError) { Goal.cutoff("friday", week) }
+  end
 end
