@@ -180,7 +180,10 @@ class ParticipantsControllerTest < ActionDispatch::IntegrationTest
     show_run(4_990, cot: 5, total: 20)
     assert_select ".cot", "COT: 4.9 / 5 km"
     show_run(5_000, cot: 5, total: 20)
-    assert_select ".cot", "COT: 5 / 5 km ✓"
+    assert_select ".cot", "COT: 5 km ✓"
+    show_run(12_360, cot: 5.05, total: 20) # no second distance that could round differently from the main line
+    assert_select "li.activity-total", text: %r{12.3 / 20 km}
+    assert_select ".cot", "COT: 5.05 km ✓"
     travel_to Time.zone.local(2027, 1, 8, 0, 0)
     show_run(4_990, cot: 5, total: 20)
     assert_select ".cot", count: 0
