@@ -124,9 +124,10 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
     Rails.configuration.x.strava_enabled = original
   end
 
-  test "the settings icon stays on the dashboard" do
+  test "the settings icon and the Missed Goals button are at the top of the dashboard" do
     sign_in_as users(:one)
     get dashboard_path
+    assert_select "h1 + div a[href=?]", missed_goals_path, text: "Missed Goals"
     assert_select "a[href=?][aria-label=Settings] svg", settings_path, 1
   end
 

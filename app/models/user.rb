@@ -25,6 +25,12 @@ class User < ApplicationRecord
     name.presence unless name.to_s.strip.match?(URI::MailTo::EMAIL_REGEXP)
   end
 
+  # For lists of members: by name whatever its case, nameless members after the named ones.
+  def name_sort_key
+    name = public_name.to_s.downcase
+    [ name.empty? ? 1 : 0, name, id ]
+  end
+
   # Finds the user by the provider's stable account id, or creates one, and
   # overwrites the profile with what the provider reports now (including nil).
   def self.from_omniauth!(auth)
