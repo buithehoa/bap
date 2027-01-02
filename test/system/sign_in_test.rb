@@ -39,7 +39,7 @@ class SignInTest < ApplicationSystemTestCase
   end
 
   test "the settings icon lines up with the right edge of the page, even with a long name on a phone" do
-    users(:one).goals.create!(activity_type: activity_types(:run), target: 10,
+    users(:one).goals.create!(activity_type: activity_types(:run), target: 10, target_cot: 1,
       starts_on: Goal.current_period.begin, ends_on: Goal.current_period.end)
     [ [ 1200, "User One" ], [ 360, "Wolfeschlegelsteinhausenbergerdorff" * 2 ] ].each do |width, name|
       mock_google_auth(uid: users(:one).uid, name: name, email: users(:one).email_address)

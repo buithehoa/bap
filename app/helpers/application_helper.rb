@@ -40,6 +40,13 @@ module ApplicationHelper
     "#{goal_number(goal.target)} #{goal.unit}"
   end
 
+  # "COT 5 · Total 20 km", or "20 km" for a goal without a COT
+  def format_goal(goal)
+    return format_target(goal) unless goal.target_cot
+
+    "COT #{goal_number(goal.target_cot)} · Total #{format_target(goal)}"
+  end
+
   # "Run (km)", "Yoga (hours)"
   def activity_type_label(activity_type)
     "#{activity_type.name} (#{activity_type.distance? ? "km" : "hours"})"

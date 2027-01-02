@@ -169,7 +169,9 @@ class ParticipantsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  def add_goal(activity, target, user: users(:one), period: Goal.current_period)
-    user.goals.create!(activity_type: ActivityType.find_by!(name: activity), target: target, starts_on: period.begin, ends_on: period.end)
+  # Without cot:, a goal as saved before COT existed.
+  def add_goal(activity, target, cot: nil, user: users(:one), period: Goal.current_period)
+    user.goals.new(activity_type: ActivityType.find_by!(name: activity), target: target, target_cot: cot, starts_on: period.begin, ends_on: period.end)
+      .save!(validate: !cot.nil?)
   end
 end

@@ -29,7 +29,7 @@ class ActivityTypeTest < ActiveSupport::TestCase
 
   test "a type with goals can't be deleted" do
     period = Goal.current_period
-    users(:one).goals.create!(activity_type: activity_types(:run), target: 5, starts_on: period.begin, ends_on: period.end)
+    users(:one).goals.create!(activity_type: activity_types(:run), target: 5, target_cot: 1, starts_on: period.begin, ends_on: period.end)
     assert_raises(ActiveRecord::DeleteRestrictionError) { activity_types(:run).destroy! }
   end
 end

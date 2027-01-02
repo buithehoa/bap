@@ -32,7 +32,7 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
 
   test "members without goals or current totals are listed last, without a rank" do
     progress(:one_strava, 0)
-    users(:two).goals.create!(activity_type: activity_types(:run), target: 10,
+    users(:two).goals.create!(activity_type: activity_types(:run), target: 10, target_cot: 1,
       starts_on: Goal.current_period.begin, ends_on: Goal.current_period.end)
     sign_in_as users(:one)
     get dashboard_path
@@ -88,7 +88,7 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
     def progress(connection, meters)
       connection = connections(connection)
       week = Goal.current_period
-      connection.user.goals.create!(activity_type: activity_types(:run), target: 10, starts_on: week.begin, ends_on: week.end)
+      connection.user.goals.create!(activity_type: activity_types(:run), target: 10, target_cot: 1, starts_on: week.begin, ends_on: week.end)
       connection.weekly_totals.create!(week_starts_on: week.begin, fetched_at: Time.current,
         totals: [ { type: "Run", distance_m: meters, moving_time_s: 0 } ])
     end
