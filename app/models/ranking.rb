@@ -10,14 +10,7 @@ class Ranking
   def participants
     with_progress, without = @participants.partition(&:due_progress)
 
-    with_progress.sort_by { |participant| [ -participant.due_progress, -participant.progress, *name_key(participant) ] } +
-      without.sort_by { |participant| [ participant.goals.empty? ? 1 : 0, *name_key(participant) ] }
+    with_progress.sort_by { |participant| [ -participant.due_progress, -participant.progress, *participant.user.name_sort_key ] } +
+      without.sort_by { |participant| [ participant.goals.empty? ? 1 : 0, *participant.user.name_sort_key ] }
   end
-
-  private
-    # By name whatever its case; nameless members after the named ones.
-    def name_key(participant)
-      name = participant.user.public_name.to_s.downcase
-      [ name.empty? ? 1 : 0, name, participant.user.id ]
-    end
 end

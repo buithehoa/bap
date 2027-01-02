@@ -57,6 +57,35 @@ class GoalsTest < ApplicationSystemTestCase
     page.current_window.resize_to(1400, 1400)
   end
 
+  test "Missed Goals opens from the dashboard of a narrow phone and goes from week to week" do
+    travel_to Time.zone.local(2026, 12, 25, 10, 0)
+    [ [ "2026-12-14", false ], [ "2026-12-21", true ] ].each do |week, reached|
+      users(:one).goals.create!(activity_type: activity_types(:run), target_cot: 5, target: 20, starts_on: week, ends_on: week.to_date + 6, cot_reached: reached)
+    end
+    mock_google_auth(uid: users(:one).uid, name: "Wolfeschlegelsteinhausenbergerdorff" * 2, email: users(:one).email_address)
+    page.current_window.resize_to(360, 1400) # tall, so no scrollbar takes width a phone wouldn't lose
+    visit root_path
+    click_on "Sign in with Google"
+    assert_selector "a", text: "Missed Goals"
+    button = evaluate_script("(() => { const box = document.querySelector(\"a[href='/missed_goals']\").getBoundingClientRect(); return [ box.height, document.querySelector('h1').getBoundingClientRect().right <= box.left ] })()")
+    assert_operator button.first, :<, 50 # one line
+    assert button.last
+    assert_equal 360, evaluate_script("document.documentElement.scrollWidth")
+    page.current_window.resize_to(320, 1400)
+    assert_equal 320, evaluate_script("document.documentElement.scrollWidth")
+    page.current_window.resize_to(360, 1400)
+
+    click_on "Missed Goals"
+    assert_text "Mon 21 Dec – Sun 27 Dec"
+    assert_equal 360, evaluate_script("document.documentElement.scrollWidth")
+    click_on "Previous week"
+    assert_text "Mon 14 Dec – Sun 20 Dec"
+    click_on "Next week"
+    assert_text "Mon 21 Dec – Sun 27 Dec"
+  ensure
+    page.current_window.resize_to(1400, 1400)
+  end
+
   test "a small COT still shows as its own bar on a phone" do
     week = Goal.current_period
     users(:one).goals.create!(activity_type: activity_types(:run), target_cot: 1, target: 100, starts_on: week.begin, ends_on: week.end)

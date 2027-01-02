@@ -66,6 +66,14 @@ module ApplicationHelper
     number_with_precision(line.amount / 1000.0, precision: 1, strip_insignificant_zeros: true, round_mode: reached ? :default : :down)
   end
 
+  # A goal's result at a cutoff: green check, red cross, or a grey dash when it wasn't checked.
+  def goal_result(reached)
+    label, css, name = { true => [ "Reached", "text-green-600", "check-circle" ], false => [ "Missed", "text-red-600", "x-circle" ],
+                         nil => [ "Not checked", "text-gray-400" ] }.fetch(reached)
+    mark = name ? icon(name, class: "size-6", aria: { hidden: true }) : tag.span("–", aria: { hidden: true })
+    tag.span safe_join([ mark, tag.span(label, class: "sr-only") ]), class: "relative flex h-6 items-center justify-center #{css}"
+  end
+
   # Five corns, the ones past count greyed out.
   def corns(count)
     tag.span role: "img", aria: { label: "#{count} of #{Participant::CORNS} corns" }, class: "whitespace-nowrap" do

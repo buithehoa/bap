@@ -11,6 +11,7 @@ class Goal < ApplicationRecord
 
   delegate :unit, :distance?, to: :activity_type, allow_nil: true
 
+  scope :checked, -> { where.not(cot_reached: nil).or(where.not(total_reached: nil)) }
   scope :for_period, ->(period) { where(starts_on: period.begin, ends_on: period.end).includes(:activity_type) }
 
   validates :activity_type_id, uniqueness: { scope: %i[ user_id starts_on ends_on ], message: "already has a goal this week" }

@@ -21,6 +21,7 @@ Rails.application.routes.draw do
   end
   resource :settings, only: :show
   resources :goals, only: %i[ index create edit update destroy ]
+  resources :missed_goals, only: :index
   get "privacy" => "privacy#show"
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
 
