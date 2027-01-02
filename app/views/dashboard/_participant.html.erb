@@ -1,7 +1,7 @@
 <%# One member in the list. The name's link covers the whole row. %>
 <%# locals: (participant:, **) %>
 <% you = participant.user == Current.user %>
-<%= tag.li id: ("you" if you), class: [ "participant relative flex items-center gap-3 px-4 py-3", you ? "bg-amber-50 hover:bg-amber-100" : "hover:bg-gray-50" ] do %>
+<%= tag.li id: ("you" if you), aria: { current: you || nil }, class: [ "participant relative flex items-center gap-3 px-4 py-3", you ? "bg-amber-50 hover:bg-amber-100" : "hover:bg-gray-50" ] do %>
   <%= render "progress_circle", percent: participant.percent %>
   <% if participant.user.image_url.present? %>
     <%= tag.img src: participant.user.image_url, alt: "", width: 40, height: 40,
@@ -19,7 +19,7 @@
       <p class="shrink-0 text-sm text-gray-500">
         <span class="status"><%= participant.goals.empty? ? "No goals this week" : "Not updated yet" %></span>
         <% if you && participant.goals.empty? %>
-          · <%= link_to "Set Goals", goals_path, class: "relative z-10 underline underline-offset-2 hover:text-gray-900" %>
+          · <%= link_to "Set Goals", goals_path, class: "relative z-10 whitespace-nowrap underline underline-offset-2 hover:text-gray-900" %>
         <% end %>
       </p>
     <% end %>

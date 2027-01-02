@@ -25,6 +25,8 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ [ "Bap member", "100%" ], [ "Facebook Person", "85%" ], [ "User One", "64%" ] ], rows
     assert_select "li.participant:last-child#you.bg-amber-50 [role=img][aria-label='3 of 5 corns']"
     assert_select "li.participant.bg-amber-50", 1
+    assert_select "li.participant[aria-current=true]", 1 # tells screen readers which row is yours
+    assert_select "#you[aria-current=true]", 1
     assert_select "#you .grayscale", 2
     assert_select "li.participant a[href=?]", participant_path(users(:two))
     assert_no_match "two@example.com", response.body
@@ -36,6 +38,7 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
       show_own_progress(meters)
       assert_select "#you .percent", "#{percent}%"
       assert_select "#you .percent circle[pathLength='100'][stroke-dasharray='#{percent} 100']", 1
+      assert_select "#you .percent svg.-rotate-90", 1 # starts at the top
       assert_select "#you .check", 0
     end
     show_own_progress(10_000)

@@ -65,6 +65,17 @@ class SignInTest < ApplicationSystemTestCase
     page.current_window.resize_to(1400, 1400)
   end
 
+  test "Set Goals stays on one line on a narrow phone" do
+    mock_google_auth(uid: users(:one).uid, email: users(:one).email_address)
+    page.current_window.resize_to(360, 700)
+    visit root_path
+    click_on "Sign in with Google"
+    assert_selector "#you a", text: "Set Goals"
+    assert_equal 1, evaluate_script("document.querySelector('#you a[href=\"#{goals_path}\"]').getClientRects().length")
+  ensure
+    page.current_window.resize_to(1400, 1400)
+  end
+
   test "the Settings and Refresh icons are big enough to tap and line up on the right" do
     mock_google_auth(uid: users(:one).uid, email: users(:one).email_address)
     page.current_window.resize_to(390, 700)
