@@ -65,6 +65,27 @@ class SignInTest < ApplicationSystemTestCase
     page.current_window.resize_to(1400, 1400)
   end
 
+  test "a long list starts near the top of a phone and leaves space below" do
+    mock_google_auth(uid: users(:one).uid, email: users(:one).email_address)
+    page.current_window.resize_to(390, 400) # short, so the page has to scroll
+    visit root_path
+    click_on "Sign in with Google"
+    assert_selector "#you"
+    top, below, scrolls = evaluate_script(<<~JS)
+      (() => {
+        const page = document.documentElement
+        return [ document.querySelector("h1").getBoundingClientRect().top + scrollY,
+          page.scrollHeight - document.querySelector("#powered-by-strava").getBoundingClientRect().bottom - scrollY,
+          page.scrollHeight > page.clientHeight ]
+      })()
+    JS
+    assert scrolls
+    assert_operator top, :<=, 40
+    assert_operator below, :>=, 48
+  ensure
+    page.current_window.resize_to(1400, 1400)
+  end
+
   test "Set Goals stays on one line on a narrow phone" do
     mock_google_auth(uid: users(:one).uid, email: users(:one).email_address)
     page.current_window.resize_to(360, 700)
