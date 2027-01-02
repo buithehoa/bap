@@ -42,10 +42,13 @@ class Participant
   end
 
   # The same toward what is due next: the COTs until the cutoff, then the Totals.
-  # Before the cutoff, goals with a COT of 0 are left out, unless that is all of them: then
-  # the Totals count from the start, so nobody is at 100% without a workout.
+  # Before the cutoff, goals with a COT of 0 are left out. With only those, nothing is due,
+  # so the COT is reached.
   def due_progress
-    average(goals.reject(&:nothing_due_yet?).presence || goals, &:due_progress)
+    due = goals.reject(&:nothing_due_yet?)
+    return average(due, &:due_progress) if due.any?
+
+    1r if goals.any? && updated_at
   end
 
   # Of what is due next. Rounded down, so 100% means every goal's COT (or Total) is reached.
