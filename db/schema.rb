@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2027_01_02_090000) do
+ActiveRecord::Schema[8.1].define(version: 2027_01_02_150000) do
   create_table "activity_types", force: :cascade do |t|
     t.string "code", null: false
     t.string "name", null: false
@@ -46,6 +46,18 @@ ActiveRecord::Schema[8.1].define(version: 2027_01_02_090000) do
     t.decimal "target_cot", precision: 6, scale: 2
     t.index ["activity_type_id"], name: "index_goals_on_activity_type_id"
     t.index ["user_id", "starts_on", "ends_on", "activity_type_id"], name: "index_goals_on_user_period_and_activity_type", unique: true
+  end
+
+  create_table "missed_goals", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.integer "activity_type_id", null: false
+    t.date "week_starts_on", null: false
+    t.string "deadline_type", null: false
+    t.decimal "target", precision: 6, scale: 2, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["activity_type_id"], name: "index_missed_goals_on_activity_type_id"
+    t.index ["user_id", "week_starts_on", "activity_type_id", "deadline_type"], name: "index_missed_goals_on_user_week_activity_type_and_deadline", unique: true
   end
 
   create_table "provider_activity_types", force: :cascade do |t|
@@ -92,6 +104,8 @@ ActiveRecord::Schema[8.1].define(version: 2027_01_02_090000) do
   add_foreign_key "connections", "users"
   add_foreign_key "goals", "activity_types"
   add_foreign_key "goals", "users"
+  add_foreign_key "missed_goals", "activity_types"
+  add_foreign_key "missed_goals", "users"
   add_foreign_key "provider_activity_types", "activity_types"
   add_foreign_key "sessions", "users"
   add_foreign_key "weekly_totals", "connections", on_delete: :cascade
