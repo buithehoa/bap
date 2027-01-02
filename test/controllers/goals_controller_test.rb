@@ -11,6 +11,11 @@ class GoalsControllerTest < ActionDispatch::IntegrationTest
     user.goals.create!(activity_type: ActivityType.find_by!(name: activity), target: target, target_cot: target_cot, starts_on: "2026-12-21", ends_on: "2026-12-27")
   end
 
+  # Activity, COT and Total of each row.
+  def listed_goals
+    css_select("tr.goal").map { |row| row.css("th, td").first(3).map { |cell| cell.text.strip } }
+  end
+
   test "requires signing in and a connection" do
     sign_out
     get goals_path
@@ -26,7 +31,7 @@ class GoalsControllerTest < ActionDispatch::IntegrationTest
     goal_for(users(:two), "Yoga", 2)
     get goals_path
     assert_select "#goal-period", "Mon 21 Dec – Sun 27 Dec"
-    assert_equal [ "Swim COT 1 · Total 1.5 km", "Run COT 5 · Total 15 km" ], css_select("li.goal").map { |li| li.text.squish.delete_suffix(" Edit Delete") }
+    assert_equal [ [ "Swim", "1 km", "1.5 km" ], [ "Run", "5 km", "15 km" ] ], listed_goals
     assert_equal [ "Ride (km)", "Strength (hours)", "Yoga (hours)" ], css_select("option").map(&:text)
   end
 
@@ -79,7 +84,8 @@ class GoalsControllerTest < ActionDispatch::IntegrationTest
     goal_for(users(:one), "Swim", 1.5).update_column(:target_cot, nil) # saved before COT existed
     get goals_path
     assert_select "#cot", "COT (cutoff time): 24 Dec, 23:59"
-    assert_equal [ "Swim 1.5 km", "Run COT 5 · Total 15 km" ], css_select("li.goal").map { |li| li.text.squish.delete_suffix(" Edit Delete") }
+    assert_equal [ "COT", "Total" ], css_select("thead th:not(:has(.sr-only))").map { |th| th.text.strip }
+    assert_equal [ [ "Swim", "–", "1.5 km" ], [ "Run", "5 km", "15 km" ] ], listed_goals
     assert_select "label", text: "COT"
     assert_select "label", text: "Total"
   end

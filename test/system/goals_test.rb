@@ -19,7 +19,7 @@ class GoalsTest < ApplicationSystemTestCase
     assert_selector "h1", text: "Edit goal" # both pages have a Total field
     fill_in "Total", with: "12,5"
     click_on "Save"
-    assert_text "COT 5 · Total 12.5 km"
+    assert_selector "tr.goal", text: "Run 5 km 12.5 km"
 
     find("a[aria-label='Back to your page']").click
     assert_text "9.2 / 12.5 km"
@@ -30,6 +30,30 @@ class GoalsTest < ApplicationSystemTestCase
     click_on "Set Goals"
     accept_confirm { find("button[aria-label='Delete Run goal']").click }
     assert_text "No goals yet this week."
+  end
+
+  test "the goals table fits a narrow phone with every amount on one line" do
+    week = Goal.current_period
+    { strength: [ 1.25, 10.5 ], ride: [ 100.5, 250.5 ] }.each do |type, (cot, total)|
+      users(:one).goals.create!(activity_type: activity_types(type), target_cot: cot, target: total, starts_on: week.begin, ends_on: week.end)
+    end
+    mock_google_auth(uid: users(:one).uid, email: users(:one).email_address)
+    page.current_window.resize_to(360, 1400) # tall, so no scrollbar takes width a phone wouldn't lose
+    visit root_path
+    click_on "Sign in with Google"
+    assert_selector "#you"
+    visit goals_path
+    assert_selector "tr.goal", count: 2
+    heights, table, page_width, screen = evaluate_script(<<~JS)
+      [ [...document.querySelectorAll("tr.goal")].map(row => row.getBoundingClientRect().height),
+        [ document.querySelector("table").getBoundingClientRect().right, document.querySelector("#goals").getBoundingClientRect().right ],
+        document.documentElement.scrollWidth, document.documentElement.clientWidth ]
+    JS
+    assert_operator heights.max, :<, 60 # two lines would be taller
+    assert_operator table.first, :<=, table.last
+    assert_equal [ 360, 360 ], [ page_width, screen ]
+  ensure
+    page.current_window.resize_to(1400, 1400)
   end
 
   test "a small COT still shows as its own bar on a phone" do

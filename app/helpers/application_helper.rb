@@ -35,16 +35,9 @@ module ApplicationHelper
     number_with_precision(number, precision: 2, strip_insignificant_zeros: true)
   end
 
-  # "15 km", "1.5 h"
-  def format_target(goal)
-    "#{goal_number(goal.target)} #{goal.unit}"
-  end
-
-  # "COT 5 · Total 20 km", or "20 km" for a goal without a COT
-  def format_goal(goal)
-    return format_target(goal) unless goal.target_cot
-
-    "COT #{goal_number(goal.target_cot)} · Total #{format_target(goal)}"
+  # The goal's Total, or another amount in its unit: "15 km", "1.5 h"
+  def format_target(goal, amount = goal.target)
+    "#{goal_number(amount)} #{goal.unit}"
   end
 
   # "Run (km)", "Yoga (hours)"
@@ -61,7 +54,7 @@ module ApplicationHelper
 
   # Progress toward the COT: "3 / 5 km", "1h 30m / 2 h", and "5 km ✓" once it is reached.
   def format_cot_progress(line)
-    target = "#{goal_number(line.goal.target_cot)} #{line.goal.unit}"
+    target = format_target(line.goal, line.goal.target_cot)
     line.cot_reached? ? "#{target} ✓" : "#{format_done(line, false)} / #{target}"
   end
 
