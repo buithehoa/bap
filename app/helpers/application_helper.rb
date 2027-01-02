@@ -54,15 +54,22 @@ module ApplicationHelper
 
   # A member page line: "9.2 / 15 km", "1h 30m / 4 h", or just the total without a goal.
   def format_progress(line)
-    done = line.row.show_distance? ? format_distance(line.amount) : format_duration(line.amount)
-    return done unless line.goal
+    return line.row.show_distance? ? format_distance(line.amount) : format_duration(line.amount) unless line.goal
 
-    if line.goal.distance?
-      # Rounded down until the goal is reached, so 9.99 of 10 km doesn't read "10 / 10 km".
-      done = number_with_precision(line.amount / 1000.0, precision: 1, strip_insignificant_zeros: true,
-                                   round_mode: line.reached? ? :default : :down)
-    end
-    "#{done} / #{format_target(line.goal)}"
+    "#{format_done(line, line.reached?)} / #{format_target(line.goal)}"
+  end
+
+  # Progress toward the COT: "3 / 5 km", "1h 30m / 2 h"
+  def format_cot_progress(line)
+    "#{format_done(line, line.cot_reached?)} / #{goal_number(line.goal.target_cot)} #{line.goal.unit}"
+  end
+
+  # The amount done on a goal. Distances round down until the target is reached,
+  # so 9.99 of 10 km doesn't read "10 / 10 km".
+  def format_done(line, reached)
+    return format_duration(line.amount) unless line.goal.distance?
+
+    number_with_precision(line.amount / 1000.0, precision: 1, strip_insignificant_zeros: true, round_mode: reached ? :default : :down)
   end
 
   # Five corns, the ones past count greyed out.

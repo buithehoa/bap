@@ -169,6 +169,49 @@ class ParticipantsControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "each bar is yellow until full, then green" do
+    { 3_000 => %w[ amber amber ], 5_000 => %w[ green amber ], 19_990 => %w[ green amber ], 20_000 => %w[ green green ] }.each do |meters, colors|
+      assert_equal colors, bar_colors_for(meters, cot: 5, total: 20), "#{meters} m"
+    end
+  end
+
+  test "the COT line shows until the cutoff and then goes, without saying it was missed" do
+    travel_to Time.zone.local(2027, 1, 7, 23, 59)
+    show_run(4_990, cot: 5, total: 20)
+    assert_select ".cot", "COT: 4.9 / 5 km"
+    show_run(5_000, cot: 5, total: 20)
+    assert_select ".cot", "COT: 5 / 5 km ✓"
+    travel_to Time.zone.local(2027, 1, 8, 0, 0)
+    show_run(4_990, cot: 5, total: 20)
+    assert_select ".cot", count: 0
+    assert_select "progress", 2
+    assert_select "main", text: /missed/i, count: 0
+  end
+
+  test "a goal saved before COT existed looks the same as before" do
+    show_run(8_000, cot: nil, total: 20)
+    assert_select "progress[aria-label='Run goal'][value='8000'][max='20000']", 1
+    assert_select ".cot", count: 0
+    get dashboard_path
+    assert_select "#you .percent", "40%"
+  end
+
+  # Gives user one a Run goal and this many meters, saved just now, and opens their page.
+  def show_run(meters, cot:, total:)
+    users(:one).goals.delete_all
+    WeeklyTotal.delete_all
+    add_goal("Run", total, cot: cot)
+    connections(:one_strava).weekly_totals.create!(week_starts_on: Goal.current_period.begin, fetched_at: Time.current,
+      totals: [ { type: "Run", distance_m: meters, moving_time_s: 0 } ])
+    sign_in_as users(:one)
+    get participant_path(users(:one))
+  end
+
+  def bar_colors_for(meters, cot:, total:)
+    show_run(meters, cot: cot, total: total)
+    css_select("progress").map { |bar| bar["class"].scan(/progress-(?:bar|value)\]:bg-(amber|green)/).flatten.uniq.sole }
+  end
+
   # Without cot:, a goal as saved before COT existed.
   def add_goal(activity, target, cot: nil, user: users(:one), period: Goal.current_period)
     user.goals.new(activity_type: ActivityType.find_by!(name: activity), target: target, target_cot: cot, starts_on: period.begin, ends_on: period.end)
