@@ -2,7 +2,7 @@ require "test_helper"
 
 class GoalsControllerTest < ActionDispatch::IntegrationTest
   setup do
-    travel_to Time.zone.local(2026, 12, 23, 10, 0)
+    travel_to Time.zone.local(2026, 12, 21, 10, 0) # a Monday, when goals can be set
     sign_in_as users(:one)
     @goal = goal_for(users(:one), "Run", 15, target_cot: 5)
   end
@@ -128,6 +128,44 @@ class GoalsControllerTest < ActionDispatch::IntegrationTest
     (ActivityType.pluck(:name) - [ "Run" ]).each { |activity| goal_for(users(:one), activity, 2) }
     get goals_path
     assert_select "#add-goal form", count: 0
+  end
+
+  test "on other days goals are shown but can't be added, edited or deleted" do
+    get goals_path
+    assert_select "#closed", count: 0
+    assert_select "a[aria-label='Edit Run goal']", 1
+    assert_select "button[aria-label='Delete Run goal']", 1
+
+    travel_to Time.zone.local(2026, 12, 22, 0, 0)
+    get goals_path
+    assert_select "#closed", "Goals can be set only on Mondays."
+    assert_equal [ [ "Run", "5 km", "15 km" ] ], listed_goals
+    assert_select "#add-goal, tr.goal a, tr.goal button", count: 0
+    assert_refused { post goals_path, params: { goal: { activity_type_id: activity_types(:yoga).id, target_cot: "1", target: "2" } } }
+    assert_refused { get edit_goal_path(@goal) }
+    assert_refused { patch goal_path(@goal), params: { goal: { activity_type_id: activity_types(:run).id, target_cot: "1", target: "2" } } }
+    assert_refused { delete goal_path(@goal) }
+    follow_redirect!
+    assert_select "main", text: /Goals can be set only on Mondays\..*Goals can be set only on Mondays\./m, count: 0 # said once
+    assert_select "main", text: /Goals can be set only on Mondays\./
+
+    @goal.destroy!
+    get goals_path
+    assert_select "#no-goals", "No goals this week."
+  end
+
+  test "on a Monday last week's goals can't be changed" do
+    travel_to Time.zone.local(2026, 12, 28, 10, 0)
+    assert_refused { get edit_goal_path(@goal) }
+    assert_refused { patch goal_path(@goal), params: { goal: { activity_type_id: activity_types(:run).id, target_cot: "1", target: "2" } } }
+    assert_refused { delete goal_path(@goal) }
+  end
+
+  def assert_refused(&request)
+    assert_no_difference("Goal.count", &request)
+    assert_redirected_to goals_path
+    assert_equal "Goals can be set only on Mondays.", flash[:alert]
+    assert_equal [ 5, 15 ], [ @goal.reload.target_cot, @goal.target ]
   end
 
   test "links back to your own page once, at the top" do

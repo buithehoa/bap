@@ -7,8 +7,13 @@
   <p id="goal-period" class="mt-1 text-gray-600"><%= format_period(@period) %></p>
   <p id="cot" class="text-gray-600">COT (cutoff time): <%= Goal.cot(@period).strftime("%-d %b, %H:%M") %></p>
 
+  <%# A refused change already says so in the alert. %>
+  <% if !Goal.setting_open? && flash[:alert] != GoalsController::SETTING_CLOSED %>
+    <p id="closed" class="mt-4 text-gray-700"><%= GoalsController::SETTING_CLOSED %></p>
+  <% end %>
+
   <% if @goals.empty? %>
-    <p id="no-goals" class="mt-6 text-gray-700">No goals yet this week. Add your first one. 🌽</p>
+    <p id="no-goals" class="mt-6 text-gray-700"><%= Goal.setting_open? ? "No goals yet this week. Add your first one. 🌽" : "No goals this week." %></p>
   <% else %>
     <div id="goals" class="mt-6 rounded-lg border border-gray-200">
       <table class="w-full">
@@ -16,8 +21,10 @@
           <tr>
             <th scope="col" class="py-2 pl-3 sm:pl-4"><span class="sr-only">Activity</span></th>
             <th scope="col" class="px-1 sm:px-2 py-2 text-right font-normal">COT</th>
-            <th scope="col" class="px-1 sm:px-2 py-2 text-right font-normal">Total</th>
-            <th scope="col" class="py-2 pr-3 sm:pr-4"><span class="sr-only">Actions</span></th>
+            <th scope="col" class="px-1 sm:px-2 last:pr-4 py-2 text-right font-normal">Total</th>
+            <% if Goal.setting_open? %>
+              <th scope="col" class="py-2 pr-3 sm:pr-4"><span class="sr-only">Actions</span></th>
+            <% end %>
           </tr>
         </thead>
         <tbody class="divide-y divide-gray-100 border-t border-gray-100">
@@ -25,16 +32,18 @@
             <tr id="<%= dom_id(goal) %>" class="goal">
               <th scope="row" class="py-3 pl-3 sm:pl-4 text-left font-medium"><%= goal.activity_type.name %></th>
               <td class="px-1 sm:px-2 py-3 text-right tabular-nums"><%= goal.target_cot ? format_target(goal, goal.target_cot) : "–" %></td>
-              <td class="px-1 sm:px-2 py-3 text-right tabular-nums"><%= format_target(goal) %></td>
-              <td class="py-3 pr-3 pl-1 sm:pr-4 sm:pl-2">
-                <div class="flex items-center justify-end gap-3 sm:gap-4">
-                  <%= link_to "Edit", edit_goal_path(goal), aria: { label: "Edit #{goal.activity_type.name} goal" },
-                        class: "text-sm text-gray-600 underline underline-offset-2 hover:text-gray-900" %>
-                  <%= button_to "Delete", goal_path(goal), method: :delete, aria: { label: "Delete #{goal.activity_type.name} goal" },
-                        form: { data: { turbo_confirm: "Delete the #{goal.activity_type.name} goal?" } },
-                        class: "text-sm text-red-700 underline underline-offset-2 hover:text-red-900 cursor-pointer" %>
-                </div>
-              </td>
+              <td class="px-1 sm:px-2 last:pr-4 py-3 text-right tabular-nums"><%= format_target(goal) %></td>
+              <% if Goal.setting_open? %>
+                <td class="py-3 pr-3 pl-1 sm:pr-4 sm:pl-2">
+                  <div class="flex items-center justify-end gap-3 sm:gap-4">
+                    <%= link_to "Edit", edit_goal_path(goal), aria: { label: "Edit #{goal.activity_type.name} goal" },
+                          class: "text-sm text-gray-600 underline underline-offset-2 hover:text-gray-900" %>
+                    <%= button_to "Delete", goal_path(goal), method: :delete, aria: { label: "Delete #{goal.activity_type.name} goal" },
+                          form: { data: { turbo_confirm: "Delete the #{goal.activity_type.name} goal?" } },
+                          class: "text-sm text-red-700 underline underline-offset-2 hover:text-red-900 cursor-pointer" %>
+                  </div>
+                </td>
+              <% end %>
             </tr>
           <% end %>
         </tbody>
@@ -42,13 +51,15 @@
     </div>
   <% end %>
 
-  <section id="add-goal" class="mt-8">
-    <% remaining = ActivityType.in_order - @goals.map(&:activity_type) %>
-    <% if remaining.any? %>
-      <h2 class="font-semibold text-xl">Add a goal</h2>
-      <%= render "form", goal: @goal, activity_types: remaining, submit: "Add" %>
-    <% else %>
-      <p class="text-gray-700">Every activity has a goal this week.</p>
-    <% end %>
-  </section>
+  <% if Goal.setting_open? %>
+    <section id="add-goal" class="mt-8">
+      <% remaining = ActivityType.in_order - @goals.map(&:activity_type) %>
+      <% if remaining.any? %>
+        <h2 class="font-semibold text-xl">Add a goal</h2>
+        <%= render "form", goal: @goal, activity_types: remaining, submit: "Add" %>
+      <% else %>
+        <p class="text-gray-700">Every activity has a goal this week.</p>
+      <% end %>
+    </section>
+  <% end %>
 </div>

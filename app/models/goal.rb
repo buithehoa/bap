@@ -1,6 +1,8 @@
 # A user's target for one activity type over a period: "Run 15 km, Mon 21 – Sun 27 Dec".
 # The target is the week's total, and target_cot is how much of it is due by the cutoff time (COT).
 # Both are in the activity type's unit (km or hours). Goals saved before COT existed have no target_cot.
+# Goals can be set and changed only on Mondays. CheckGoalsJob fills in cot_reached and total_reached
+# after each cutoff; they are final, and nil means not checked.
 class Goal < ApplicationRecord
   MAX_TARGET = { "km" => 1_000, "h" => 7 * 24 }.freeze
 
@@ -28,12 +30,29 @@ class Goal < ApplicationRecord
     (period.begin + 3).in_time_zone.end_of_day
   end
 
+  # The last moment that counts toward the COT ("cot") or the Total ("total").
+  def self.cutoff(type, period)
+    case type
+    when "cot" then cot(period)
+    when "total" then period.end.in_time_zone.end_of_day
+    else raise ArgumentError, "Unknown cutoff: #{type.inspect}"
+    end
+  end
+
+  def self.setting_open?
+    Time.zone.today.monday?
+  end
+
   def target=(value)
     super(decimal_point(value))
   end
 
   def target_cot=(value)
     super(decimal_point(value))
+  end
+
+  def changeable?
+    self.class.setting_open? && period == self.class.current_period
   end
 
   def period

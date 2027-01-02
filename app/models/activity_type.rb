@@ -7,7 +7,6 @@ class ActivityType < ApplicationRecord
 
   has_many :provider_activity_types, dependent: :destroy
   has_many :goals, dependent: :restrict_with_exception
-  has_many :missed_goals, dependent: :restrict_with_exception
 
   validates :code, :name, presence: true, uniqueness: true
   validates :unit, inclusion: { in: UNITS }

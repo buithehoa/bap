@@ -2,8 +2,8 @@ require "application_system_test_case"
 
 class GoalsTest < ApplicationSystemTestCase
   test "user adds, edits and deletes a goal and sees progress on the dashboard" do
-    travel_to Time.zone.local(2026, 12, 25, 10, 0) # past the cutoff, so the dashboard shows progress toward the Total
-    stub_strava(:activities, [ strava_activity("Run", distance: 9_200) ])
+    travel_to Time.zone.local(2026, 12, 21, 10, 0) # a Monday, when goals can be set
+    stub_strava(:activities, [ strava_activity("Run", distance: 4_600) ])
     mock_google_auth(uid: users(:one).uid, email: users(:one).email_address)
     visit root_path
     click_on "Sign in with Google"
@@ -23,9 +23,9 @@ class GoalsTest < ApplicationSystemTestCase
     assert_selector "tr.goal", text: "Run 5 km 12.5 km"
 
     find("a[aria-label='Back to your page']").click
-    assert_text "9.2 / 12.5 km"
+    assert_text "4.6 / 12.5 km"
     find("a[aria-label='Back to dashboard']").click
-    assert_selector "#you", text: "73%"
+    assert_selector "#you", text: "92%" # of the COT
     find("#you a.name").click
 
     click_on "Set Goals"

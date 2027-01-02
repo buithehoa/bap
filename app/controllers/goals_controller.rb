@@ -1,6 +1,9 @@
-# The user's goals for the current week. Never calls Strava; progress shows on the dashboard and the member page.
+# The user's goals for the current week, set and changed only on Mondays. Never calls Strava; progress shows on the dashboard and the member page.
 class GoalsController < ApplicationController
+  SETTING_CLOSED = "Goals can be set only on Mondays."
+
   before_action :set_goal, only: %i[ edit update destroy ]
+  before_action :require_setting_open, except: :index
 
   def index
     @goal = Goal.new
@@ -29,6 +32,13 @@ class GoalsController < ApplicationController
   private
     def set_goal
       @goal = Current.user.goals.find(params[:id])
+    end
+
+    # Also stops a form opened on Monday and sent later, and changes to last week's goals.
+    def require_setting_open
+      return if @goal ? @goal.changeable? : Goal.setting_open?
+
+      redirect_to goals_path, alert: SETTING_CLOSED, status: :see_other
     end
 
     def set_week
