@@ -10,19 +10,36 @@
   <% if @goals.empty? %>
     <p id="no-goals" class="mt-6 text-gray-700">No goals yet this week. Add your first one. 🌽</p>
   <% else %>
-    <ul class="mt-6 divide-y divide-gray-100 rounded-lg border border-gray-200">
-      <% @goals.each do |goal| %>
-        <li id="<%= dom_id(goal) %>" class="goal flex items-center gap-4 px-4 py-3">
-          <span class="flex-1 font-medium"><%= goal.activity_type.name %></span>
-          <span class="tabular-nums"><%= format_goal(goal) %></span>
-          <%= link_to "Edit", edit_goal_path(goal), aria: { label: "Edit #{goal.activity_type.name} goal" },
-                class: "text-sm text-gray-600 underline underline-offset-2 hover:text-gray-900" %>
-          <%= button_to "Delete", goal_path(goal), method: :delete, aria: { label: "Delete #{goal.activity_type.name} goal" },
-                form: { data: { turbo_confirm: "Delete the #{goal.activity_type.name} goal?" } },
-                class: "text-sm text-red-700 underline underline-offset-2 hover:text-red-900 cursor-pointer" %>
-        </li>
-      <% end %>
-    </ul>
+    <div id="goals" class="mt-6 rounded-lg border border-gray-200">
+      <table class="w-full">
+        <thead class="text-sm text-gray-500">
+          <tr>
+            <th scope="col" class="py-2 pl-3 sm:pl-4"><span class="sr-only">Activity</span></th>
+            <th scope="col" class="px-1 sm:px-2 py-2 text-right font-normal">COT</th>
+            <th scope="col" class="px-1 sm:px-2 py-2 text-right font-normal">Total</th>
+            <th scope="col" class="py-2 pr-3 sm:pr-4"><span class="sr-only">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100 border-t border-gray-100">
+          <% @goals.each do |goal| %>
+            <tr id="<%= dom_id(goal) %>" class="goal">
+              <th scope="row" class="py-3 pl-3 sm:pl-4 text-left font-medium"><%= goal.activity_type.name %></th>
+              <td class="px-1 sm:px-2 py-3 text-right tabular-nums"><%= goal.target_cot ? format_target(goal, goal.target_cot) : "–" %></td>
+              <td class="px-1 sm:px-2 py-3 text-right tabular-nums"><%= format_target(goal) %></td>
+              <td class="py-3 pr-3 pl-1 sm:pr-4 sm:pl-2">
+                <div class="flex items-center justify-end gap-3 sm:gap-4">
+                  <%= link_to "Edit", edit_goal_path(goal), aria: { label: "Edit #{goal.activity_type.name} goal" },
+                        class: "text-sm text-gray-600 underline underline-offset-2 hover:text-gray-900" %>
+                  <%= button_to "Delete", goal_path(goal), method: :delete, aria: { label: "Delete #{goal.activity_type.name} goal" },
+                        form: { data: { turbo_confirm: "Delete the #{goal.activity_type.name} goal?" } },
+                        class: "text-sm text-red-700 underline underline-offset-2 hover:text-red-900 cursor-pointer" %>
+                </div>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
   <% end %>
 
   <section id="add-goal" class="mt-8">
