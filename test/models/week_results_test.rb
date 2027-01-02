@@ -44,7 +44,7 @@ class WeekResultsTest < ActiveSupport::TestCase
   test "a week that is made up or has no results gives the newest" do
     add_goal(:one, :run, total: false)
     add_goal(:one, :run, week: WEEK - 7)
-    [ "abc", "2026-13-45", "", (WEEK - 7).to_s, (WEEK + 1).to_s, "2026-12-21'--" ].each do |week|
+    [ "abc", "2026-13-45", "", (WEEK - 7).to_s, (WEEK + 1).to_s, "2026-12-21'--", "2" * 200 ].each do |week|
       assert_equal WEEK, WeekResults.find(week).period.begin, week.inspect
     end
   end
