@@ -25,12 +25,12 @@ module GoalProgress
     end
 
     # Up to the COT, then the rest of the week. One bar when nothing is left for after
-    # the COT, or for a goal without one. Full means done, not done in time.
+    # the COT, or nothing is due by it. Full means done, not done in time.
     def bars
       return [] unless goal
 
       cot, total = goal.target_cot_amount, goal.target_amount
-      return [ bar("goal", 0, total) ] if cot.nil? || cot == total
+      return [ bar("goal", 0, total) ] if !goal.due_by_cot? || cot == total
 
       [ bar("COT", 0, cot), bar("rest of week", cot, total) ]
     end

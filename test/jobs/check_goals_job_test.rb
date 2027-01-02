@@ -74,6 +74,13 @@ class CheckGoalsJobTest < ActiveSupport::TestCase
     assert_equal [ nil, nil ], results(goal)
   end
 
+  test "a COT of 0 is reached without any workouts" do
+    goal = add_goal(:one, :run, cot: 0, total: 20)
+    stub_strava(:activities, [])
+    CheckGoalsJob.perform_now("cot")
+    assert_equal [ true, nil ], results(goal)
+  end
+
   test "a goal without a COT is only checked on the Total" do
     goal = add_goal(:one, :run, cot: 5, total: 20)
     goal.update_column(:target_cot, nil) # saved before COT existed

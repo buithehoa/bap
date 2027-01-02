@@ -108,6 +108,15 @@ class GoalsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ 5, 20 ], [ @goal.reload.target_cot, @goal.target ]
   end
 
+  test "a COT of 0 can be saved, and shows in the list and when editing" do
+    patch goal_path(@goal), params: { goal: { activity_type_id: activity_types(:run).id, target_cot: "0", target: "15" } }
+    assert_redirected_to goals_path
+    follow_redirect!
+    assert_equal [ [ "Run", "0 km", "15 km" ] ], listed_goals
+    get edit_goal_path(@goal)
+    assert_select "input[name='goal[target_cot]'][value='0']"
+  end
+
   test "deletes a goal" do
     assert_difference("Goal.count", -1) { delete goal_path(@goal) }
     assert_redirected_to goals_path

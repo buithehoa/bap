@@ -48,6 +48,17 @@ class ParticipantTest < ActiveSupport::TestCase
     end
   end
 
+  test "before the cutoff a COT of 0 counts toward the Total, so it isn't 100% from the start" do
+    travel_to LAST_MINUTE
+    add_goal(users(:one), "Run", 20, cot: 0)
+    add_goal(users(:one), "Swim", 2, cot: 1)
+    { [ 0, 1_000 ] => 50, [ 10_000, 1_000 ] => 75, [ 20_000, 1_000 ] => 100 }.each do |(run, swim), percent|
+      WeeklyTotal.delete_all
+      save_totals(:one_strava, ran(run), swam(swim))
+      assert_equal percent, Participant.find(users(:one).id).percent, "#{run} m run, #{swim} m swum"
+    end
+  end
+
   test "there is no progress without goals or without current totals" do
     save_totals(:one_strava, ran(5_000))
     add_goal(users(:two), "Run", 10)

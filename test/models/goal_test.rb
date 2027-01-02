@@ -33,8 +33,15 @@ class GoalTest < ActiveSupport::TestCase
     assert build(target: "15", target_cot: "15").valid?
   end
 
-  test "refuses a COT that is missing, not positive or more than the total" do
-    { "" => "COT is not a number", "abc" => "COT is not a number", "0" => "COT must be greater than 0",
+  test "COT may be 0, when nothing is due by the cutoff; the total then counts all week" do
+    travel_to Time.zone.local(2026, 12, 21, 10, 0)
+    goal = build(target: "15", target_cot: "0").tap(&:validate!)
+    assert_equal [ 0, 15_000 ], [ goal.target_cot, goal.due_amount ]
+    assert_equal 1_000, build(target: "15", target_cot: "1").due_amount
+  end
+
+  test "refuses a COT that is missing, negative or more than the total" do
+    { "" => "COT is not a number", "abc" => "COT is not a number", "-1" => "COT must be greater than or equal to 0",
       "15.01" => "COT can't be more than Total" }.each do |input, message|
       assert_equal [ message ], build(target: "15", target_cot: input).tap(&:validate).errors.full_messages, input
     end

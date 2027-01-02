@@ -194,6 +194,18 @@ class ParticipantsControllerTest < ActionDispatch::IntegrationTest
     assert_select "main", text: /missed/i, count: 0
   end
 
+  test "a COT of 0 shows progress toward the Total before the cutoff, here and on the dashboard" do
+    travel_to Time.zone.local(2027, 1, 4, 10, 0)
+    { 0 => "0%", 5_000 => "25%" }.each do |meters, percent|
+      show_run(meters, cot: 0, total: 20)
+      assert_select "progress", 1
+      assert_select "progress[aria-label='Run goal'][value='#{meters}'][max='20000']", 1
+      assert_select ".cot", count: 0
+      get dashboard_path
+      assert_select "#you .percent", percent
+    end
+  end
+
   test "a goal saved before COT existed looks the same as before" do
     show_run(8_000, cot: nil, total: 20)
     assert_select "progress[aria-label='Run goal'][value='8000'][max='20000']", 1
