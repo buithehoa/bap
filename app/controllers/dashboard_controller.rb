@@ -1,4 +1,4 @@
-# Every member, sorted by this week's progress.
+# Every member, sorted by progress (see Ranking).
 class DashboardController < ApplicationController
   include OwnTotals
 

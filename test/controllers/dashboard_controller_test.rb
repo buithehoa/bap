@@ -1,6 +1,8 @@
 require "test_helper"
 
 class DashboardControllerTest < ActionDispatch::IntegrationTest
+  setup { travel_to Time.zone.local(2026, 12, 25, 10, 0) } # past the cutoff
+
   test "signed out visitors are sent home to sign in" do
     get dashboard_path
     assert_redirected_to root_path
@@ -21,8 +23,7 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
     progress(:facebook_no_email_strava, 8_500)
     sign_in_as users(:one)
     get dashboard_path
-    rows = css_select("li.participant").map { |li| [ li.at_css(".name").text.strip, li.at_css(".percent").text.strip ] }
-    assert_equal [ [ "Bap member", "100%" ], [ "Facebook Person", "85%" ], [ "User One", "64%" ] ], rows
+    assert_equal [ [ "Bap member", "100%" ], [ "Facebook Person", "85%" ], [ "User One", "64%" ] ], names_and_percents
     assert_select "li.participant:last-child#you.bg-amber-50 [role=img][aria-label='3 of 5 corns']"
     assert_select "li.participant.bg-amber-50", 1
     assert_select "li.participant[aria-current=true]", 1 # tells screen readers which row is yours
@@ -46,6 +47,23 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
     assert_select "#you .percent .check.bg-green-500 svg", 1
     assert_select "#you .percent .sr-only", "100%"
     assert_select "#you .percent circle", 0
+  end
+
+  test "until the cutoff the check means the COT is reached, and those members come first" do
+    travel_to Time.zone.local(2026, 12, 24, 23, 59)
+    progress(:one_strava, 5_000, cot: 5)
+    progress(:two_strava, 7_000, cot: 8)
+    progress(:facebook_no_email_strava, 6_000, cot: 5)
+    sign_in_as users(:one)
+    get dashboard_path
+    assert_equal [ [ "Facebook Person", "100%" ], [ "User One", "100%" ], [ "Bap member", "87%" ] ], names_and_percents
+    assert_select "#you .check", 1
+    assert_select "#you [aria-label='2 of 5 corns']" # the corns still count the whole week
+
+    travel_to Time.zone.local(2026, 12, 25, 0, 0)
+    get dashboard_path
+    assert_equal [ [ "Bap member", "70%" ], [ "Facebook Person", "60%" ], [ "User One", "50%" ] ], names_and_percents
+    assert_select ".check", 0
   end
 
   test "the dashboard doesn't say when totals were updated" do
@@ -109,6 +127,10 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
   end
 
   private
+    def names_and_percents
+      css_select("li.participant").map { |li| [ li.at_css(".name").text.strip, li.at_css(".percent").text.strip ] }
+    end
+
     # Opens the dashboard as user one with this many meters of a 10 km goal.
     def show_own_progress(meters)
       users(:one).goals.delete_all
@@ -119,10 +141,10 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
     end
 
     # A 10 km Run goal and this many meters run, saved just now.
-    def progress(connection, meters)
+    def progress(connection, meters, cot: 1)
       connection = connections(connection)
       week = Goal.current_period
-      connection.user.goals.create!(activity_type: activity_types(:run), target: 10, target_cot: 1, starts_on: week.begin, ends_on: week.end)
+      connection.user.goals.create!(activity_type: activity_types(:run), target: 10, target_cot: cot, starts_on: week.begin, ends_on: week.end)
       connection.weekly_totals.create!(week_starts_on: week.begin, fetched_at: Time.current,
         totals: [ { type: "Run", distance_m: meters, moving_time_s: 0 } ])
     end

@@ -35,12 +35,21 @@ module GoalProgress
       [ bar("COT", 0, cot), bar("rest of week", cot, total) ]
     end
 
-    # From 0 to 1, exact, so only a reached goal is 1. nil without a goal.
+    # Toward the Total, from 0 to 1, exact, so only a reached goal is 1. nil without a goal.
     def progress
-      [ amount.to_r / goal.target_amount.to_r, 1r ].min if goal
+      progress_toward(goal.target_amount) if goal
+    end
+
+    # The same toward the COT until the cutoff, then toward the Total.
+    def due_progress
+      progress_toward(goal.due_amount) if goal
     end
 
     private
+      def progress_toward(target)
+        [ amount.to_r / target.to_r, 1r ].min
+      end
+
       def bar(label, from, to)
         Bar.new(label: "#{name} #{label}", value: (amount - from).clamp(0, to - from).to_i, max: (to - from).to_i)
       end
