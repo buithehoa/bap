@@ -56,7 +56,7 @@
                         class: "block h-2 w-0 min-w-4 appearance-none overflow-hidden rounded-full border-0 bg-gray-100 [&::-webkit-progress-bar]:bg-gray-100 #{bar_color}" %>
                 <% end %>
               </div>
-              <% if line.goal.target_cot && !line.goal.cot_passed? %>
+              <% if line.goal.due_by_cot? && !line.goal.cot_passed? %>
                 <p class="cot mt-1 text-sm text-gray-500 tabular-nums">COT: <%= format_cot_progress(line) %></p>
               <% end %>
             <% end %>

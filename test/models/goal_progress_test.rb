@@ -9,8 +9,8 @@ class GoalProgressTest < ActiveSupport::TestCase
     assert_equal [ "Run COT", "Run rest of week" ], line(3, cot: 5, total: 20).bars.map(&:label)
   end
 
-  test "one bar when the COT equals the total or there is no COT" do
-    [ 20, nil ].each { |cot| assert_equal [ [ "Run goal", 8_000, 20_000 ] ], line(8, cot: cot, total: 20).bars.map { |bar| [ bar.label, bar.value, bar.max ] } }
+  test "one bar when the COT equals the total or is 0, or there is no COT" do
+    [ 20, 0, nil ].each { |cot| assert_equal [ [ "Run goal", 8_000, 20_000 ] ], line(8, cot: cot, total: 20).bars.map { |bar| [ bar.label, bar.value, bar.max ] } }
   end
 
   test "no bars without a goal" do

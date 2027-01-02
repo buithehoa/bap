@@ -1,6 +1,7 @@
 # A user's target for one activity type over a period: "Run 15 km, Mon 21 – Sun 27 Dec".
 # The target is the week's total, and target_cot is how much of it is due by the cutoff time (COT).
-# Both are in the activity type's unit (km or hours). Goals saved before COT existed have no target_cot.
+# Both are in the activity type's unit (km or hours). A target_cot of 0 means nothing is due by the COT.
+# Goals saved before COT existed have no target_cot.
 # Goals can be set and changed only on Mondays. CheckGoalsJob fills in cot_reached and total_reached
 # after each cutoff; they are final, and nil means not checked.
 class Goal < ApplicationRecord
@@ -19,7 +20,7 @@ class Goal < ApplicationRecord
   validates :starts_on, presence: true
   validates :ends_on, comparison: { greater_than_or_equal_to: :starts_on }, if: :starts_on
   validates :target, numericality: { greater_than: 0, less_than_or_equal_to: ->(goal) { MAX_TARGET.fetch(goal.unit, 1_000) } }
-  validates :target_cot, numericality: { greater_than: 0 }
+  validates :target_cot, numericality: { greater_than_or_equal_to: 0 }
   validate :target_cot_within_target
 
   # This week, Monday to Sunday, in the app's time zone.
@@ -71,9 +72,14 @@ class Goal < ApplicationRecord
   end
 
   # What counts right now: the COT until the cutoff, then the Total.
-  # Always the Total for a goal without a COT.
+  # Always the Total for a goal with nothing due by the COT.
   def due_amount
-    cot_passed? ? target_amount : target_cot_amount || target_amount
+    due_by_cot? && !cot_passed? ? target_cot_amount : target_amount
+  end
+
+  # False for a COT of 0, and for a goal without one.
+  def due_by_cot?
+    target_cot.present? && target_cot.positive?
   end
 
   def cot_passed?
