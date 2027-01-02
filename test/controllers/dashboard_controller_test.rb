@@ -27,6 +27,7 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
     assert_select "li.participant.bg-amber-50", 1
     assert_select "li.participant[aria-current=true]", 1 # tells screen readers which row is yours
     assert_select "#you[aria-current=true]", 1
+    assert_select "li.participant > .percent:last-child", 3 # the circle is on the right
     assert_select "#you .grayscale", 2
     assert_select "li.participant a[href=?]", participant_path(users(:two))
     assert_no_match "two@example.com", response.body
