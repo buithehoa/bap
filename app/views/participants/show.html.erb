@@ -57,7 +57,7 @@
                 <% end %>
               </div>
               <% if line.goal.target_cot && !line.goal.cot_passed? %>
-                <p class="cot mt-1 text-sm text-gray-500 tabular-nums">COT: <%= format_cot_progress(line) %><%= " ✓" if line.cot_reached? %></p>
+                <p class="cot mt-1 text-sm text-gray-500 tabular-nums">COT: <%= format_cot_progress(line) %></p>
               <% end %>
             <% end %>
           </li>

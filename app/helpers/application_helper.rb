@@ -59,9 +59,10 @@ module ApplicationHelper
     "#{format_done(line, line.reached?)} / #{format_target(line.goal)}"
   end
 
-  # Progress toward the COT: "3 / 5 km", "1h 30m / 2 h"
+  # Progress toward the COT: "3 / 5 km", "1h 30m / 2 h", and "5 km ✓" once it is reached.
   def format_cot_progress(line)
-    "#{format_done(line, line.cot_reached?)} / #{goal_number(line.goal.target_cot)} #{line.goal.unit}"
+    target = "#{goal_number(line.goal.target_cot)} #{line.goal.unit}"
+    line.cot_reached? ? "#{target} ✓" : "#{format_done(line, false)} / #{target}"
   end
 
   # The amount done on a goal. Distances round down until the target is reached,
