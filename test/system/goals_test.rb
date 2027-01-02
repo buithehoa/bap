@@ -76,10 +76,16 @@ class GoalsTest < ApplicationSystemTestCase
     page.current_window.resize_to(360, 1400)
 
     click_on "Missed Goals"
+    assert_selector "h1", text: "Missed Goals" # the dashboard shows the same dates
     assert_text "Mon 21 Dec – Sun 27 Dec"
     assert_equal 360, evaluate_script("document.documentElement.scrollWidth")
+    sizes = evaluate_script("[...document.querySelectorAll('#weeks a')].map(link => { const box = link.getBoundingClientRect(); return Math.min(box.width, box.height) })")
+    assert_operator sizes.min, :>=, 44 # big enough to tap
+    left = ->(label) { evaluate_script("document.querySelector(\"a[aria-label='#{label}']\").getBoundingClientRect().left") }
+    assert_operator left.("Previous week"), :<, 180 # on the left, also without a next week
     click_on "Previous week"
     assert_text "Mon 14 Dec – Sun 20 Dec"
+    assert_operator left.("Next week"), :>, 180
     click_on "Next week"
     assert_text "Mon 21 Dec – Sun 27 Dec"
   ensure

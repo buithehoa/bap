@@ -40,12 +40,13 @@ class MissedGoalsControllerTest < ActionDispatch::IntegrationTest
     sign_in_as users(:one)
     get missed_goals_path
     assert_select "#weeks a", 1
-    assert_select "#weeks a[href=?]", missed_goals_path(week: "2026-12-14"), text: /Previous week/
+    assert_select "#weeks a[href=?][aria-label='Previous week'] svg", missed_goals_path(week: "2026-12-14"), 1
+    assert_equal "", css_select("#weeks").text.strip # icons only
     get missed_goals_path(week: "2026-12-14")
     assert_select "#period", "Mon 14 Dec – Sun 20 Dec"
     assert_equal [ [ "User One", "Missed", "Missed" ] ], rows
     assert_select "#weeks a", 1
-    assert_select "#weeks a[href=?]", missed_goals_path(week: "2026-12-21"), text: /Next week/
+    assert_select "#weeks a[href=?][aria-label='Next week'] svg", missed_goals_path(week: "2026-12-21"), 1
   end
 
   test "a week in which nobody missed a goal says so" do
