@@ -16,7 +16,7 @@ class WeekResults
 
   def self.parse(week)
     Date.iso8601(week.to_s)
-  rescue Date::Error
+  rescue ArgumentError # Date::Error, and the plain one for very long text
     nil
   end
   private_class_method :new, :parse
