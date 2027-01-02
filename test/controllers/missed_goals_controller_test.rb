@@ -13,21 +13,24 @@ class MissedGoalsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to root_path
   end
 
-  test "shows the week and who reached and missed their goals" do
-    add_goal(:one, cot: true)
+  test "shows the week and who missed their goals" do
+    add_goal(:one, cot: false)
+    add_goal(:facebook_no_email, cot: true, total: true)
     add_goal(:two, cot: false, total: true)
     sign_in_as users(:one)
     get missed_goals_path
     assert_select "h1", "Missed Goals"
     assert_select "#period", "Mon 21 Dec – Sun 27 Dec"
     assert_equal %w[ Participant COT Total ], css_select("thead th").map { |th| th.text.strip }
-    assert_equal [ [ "User One", "Reached", "–Not checked" ], [ "Bap member", "Missed", "Reached" ] ], rows
-    assert_select "tr.participant .text-green-600 svg", 2
-    assert_select "tr.participant .text-red-600 svg", 1
+    assert_equal [ [ "User One", "Missed", "–Not checked" ], [ "Bap member", "Missed", "Reached" ] ], rows
+    assert_select "tr.participant .text-green-600 svg", 1
+    assert_select "tr.participant .text-red-600 svg", 2
     assert_select "tr.participant[aria-current=true].bg-amber-50", 1
     assert_select "#you th", "User One"
     assert_select "#powered-by-strava"
     assert_no_match "two@example.com", response.body
+    assert_no_match "Facebook Person", response.body
+    assert_select "#nobody-missed", count: 0
     assert_select "#weeks a", count: 0
   end
 
@@ -43,6 +46,15 @@ class MissedGoalsControllerTest < ActionDispatch::IntegrationTest
     assert_equal [ [ "User One", "Missed", "Missed" ] ], rows
     assert_select "#weeks a", 1
     assert_select "#weeks a[href=?]", missed_goals_path(week: "2026-12-21"), text: /Next week/
+  end
+
+  test "a week in which nobody missed a goal says so" do
+    add_goal(:one, cot: true)
+    sign_in_as users(:one)
+    get missed_goals_path
+    assert_select "#period", "Mon 21 Dec – Sun 27 Dec"
+    assert_select "#nobody-missed", "No missed goals this week. 🌽"
+    assert_select "table", count: 0
   end
 
   test "an address with a strange week shows the newest" do
@@ -62,12 +74,13 @@ class MissedGoalsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "the number of queries doesn't grow with the number of members" do
-    add_goal(:one, cot: true)
+    add_goal(:one, cot: false)
     sign_in_as users(:one)
     get missed_goals_path
     before = count_queries { get missed_goals_path }
-    %i[ two facebook_no_email not_connected ].each { |user| add_goal(user, cot: true) }
+    %i[ two facebook_no_email not_connected ].each { |user| add_goal(user, cot: false) }
     assert_equal before, count_queries { get missed_goals_path }
+    assert_select "tr.participant", 4
   end
 
   private

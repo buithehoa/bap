@@ -8,27 +8,31 @@
   <% if @results %>
     <p id="period" class="mt-1 text-gray-600"><%= format_period(@results.period) %></p>
 
-    <div class="mt-6 overflow-hidden rounded-lg border border-gray-200">
-      <table class="w-full">
-        <thead class="text-sm text-gray-500">
-          <tr>
-            <th scope="col" class="py-2 pl-4 text-left font-normal">Participant</th>
-            <th scope="col" class="w-20 px-2 py-2 font-normal">COT</th>
-            <th scope="col" class="w-20 px-2 py-2 font-normal">Total</th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-gray-100 border-t border-gray-100">
-          <% @results.rows.each do |row| %>
-            <% you = row.user == Current.user %>
-            <%= tag.tr id: ("you" if you), aria: { current: you || nil }, class: [ "participant", ("bg-amber-50" if you) ] do %>
-              <th scope="row" class="py-3 pl-4 text-left font-medium wrap-anywhere"><%= participant_name(row.user) %></th>
-              <td class="px-2 py-3"><%= goal_result(row.cot) %></td>
-              <td class="px-2 py-3"><%= goal_result(row.total) %></td>
+    <% if (rows = @results.rows).any? %>
+      <div class="mt-6 overflow-hidden rounded-lg border border-gray-200">
+        <table class="w-full">
+          <thead class="text-sm text-gray-500">
+            <tr>
+              <th scope="col" class="py-2 pl-4 text-left font-normal">Participant</th>
+              <th scope="col" class="w-20 px-2 py-2 font-normal">COT</th>
+              <th scope="col" class="w-20 px-2 py-2 font-normal">Total</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-100 border-t border-gray-100">
+            <% rows.each do |row| %>
+              <% you = row.user == Current.user %>
+              <%= tag.tr id: ("you" if you), aria: { current: you || nil }, class: [ "participant", ("bg-amber-50" if you) ] do %>
+                <th scope="row" class="py-3 pl-4 text-left font-medium wrap-anywhere"><%= participant_name(row.user) %></th>
+                <td class="px-2 py-3"><%= goal_result(row.cot) %></td>
+                <td class="px-2 py-3"><%= goal_result(row.total) %></td>
+              <% end %>
             <% end %>
-          <% end %>
-        </tbody>
-      </table>
-    </div>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <p id="nobody-missed" class="mt-6 text-gray-700">No missed goals this week. 🌽</p>
+    <% end %>
 
     <nav id="weeks" aria-label="Weeks" class="mt-4 flex justify-between gap-4">
       <% link_css = "py-2.5 text-gray-600 underline underline-offset-2 hover:text-gray-900" %>
