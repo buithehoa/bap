@@ -61,14 +61,18 @@ class ParticipantTest < ActiveSupport::TestCase
     end
   end
 
-  test "when every COT is 0 the Totals count from the start, so nobody is at 100% without a workout" do
-    travel_to LAST_MINUTE
+  test "when every COT is 0 the COT is reached from the start, and the Totals count after the cutoff" do
     add_goal(users(:one), "Run", 20, cot: 0)
     add_goal(users(:one), "Swim", 2, cot: 0)
-    { [ 0, 0 ] => 0, [ 20_000, 1_000 ] => 75, [ 20_000, 2_000 ] => 100 }.each do |(run, swim), percent|
+    travel_to LAST_MINUTE
+    assert_nil Participant.find(users(:one).id).percent # still waiting for totals
+    { [ 0, 0 ] => 0, [ 20_000, 1_000 ] => 75, [ 20_000, 2_000 ] => 100 }.each do |(run, swim), after|
+      travel_to LAST_MINUTE
       WeeklyTotal.delete_all
       save_totals(:one_strava, ran(run), swam(swim))
-      assert_equal percent, Participant.find(users(:one).id).percent, "#{run} m run, #{swim} m swum"
+      assert_equal 100, Participant.find(users(:one).id).percent, "#{run} m run, #{swim} m swum, before"
+      travel_to AFTER_COT
+      assert_equal after, Participant.find(users(:one).id).percent, "#{run} m run, #{swim} m swum, after"
     end
   end
 
