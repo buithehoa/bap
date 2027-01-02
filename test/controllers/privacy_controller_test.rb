@@ -52,6 +52,8 @@ class PrivacyControllerTest < ActionDispatch::IntegrationTest
   test "privacy policy says members see each other's progress and totals are saved" do
     get privacy_path
     assert_select "section[lang=en] li#strava", text: /totals for this week and last week/
+    assert_select "section[lang=en] li#strava", text: /several times a day/
+    assert_select "section[lang=vi] li#strava-vi", text: /vài lần mỗi ngày/
     assert_select "section[lang=en] #sharing", text: /Other Bap members can see/
     assert_select "section[lang=vi] li#strava-vi", text: /tuần này và tuần trước/
     assert_select "section[lang=vi] #sharing-vi", text: /Các thành viên khác của Bap/
