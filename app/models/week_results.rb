@@ -1,5 +1,5 @@
-# Who reached and who missed their goals in one week, for the Missed Goals page.
-# Everyone who had goals that week is in it. Never calls Strava.
+# Who missed the COT or the Total in one week, for the Missed Goals page.
+# Members who missed nothing, or weren't checked, aren't in it. Never calls Strava.
 class WeekResults
   # cot and total: false if any goal was missed, true if every checked goal was reached,
   # nil if none was checked.
@@ -35,7 +35,8 @@ class WeekResults
   end
 
   def rows
-    Goal.where(starts_on: period.begin).includes(:user).group_by(&:user)
+    goals = Goal.where(starts_on: period.begin)
+    goals.where(user_id: goals.missed.select(:user_id)).includes(:user).group_by(&:user)
       .map { |user, goals| Row.new(user: user, cot: result(goals.map(&:cot_reached)), total: result(goals.map(&:total_reached))) }
       .sort_by { |row| row.user.name_sort_key }
   end

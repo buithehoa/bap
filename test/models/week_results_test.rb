@@ -3,22 +3,31 @@ require "test_helper"
 class WeekResultsTest < ActiveSupport::TestCase
   WEEK = Date.new(2026, 12, 21)
 
-  test "one result per member and cutoff: missed if any goal was missed, nil if none was checked" do
+  test "lists only members who missed a goal, with one result per cutoff: missed if any goal was, nil if none was checked" do
     add_goal(:one, :run, cot: true, total: false)
     add_goal(:one, :swim, cot: false, total: true)
     add_goal(:one, :yoga, cot: nil, total: nil)
-    add_goal(:facebook_no_email, :run, cot: true, total: nil)
-    add_goal(:facebook_no_email, :yoga, cot: nil, total: nil) # without a COT
+    add_goal(:two, :run, cot: true, total: true)
+    add_goal(:facebook_no_email, :run, cot: true, total: false)
+    add_goal(:facebook_no_email, :yoga, cot: nil, total: nil) # without a COT, and not checked
     add_goal(:not_connected, :run, cot: nil, total: nil)
-    assert_equal [ [ "Facebook Person", true, nil ], [ "Not Connected", nil, nil ], [ "User One", false, false ] ], rows(WeekResults.find(nil))
+    assert_equal [ [ "Facebook Person", true, false ], [ "User One", false, false ] ], rows(WeekResults.find(nil))
   end
 
-  test "members go by name whatever its case, nameless ones last, and only those with goals that week" do
+  test "a week in which nobody missed a goal is still there, without rows" do
+    add_goal(:one, :run, cot: true)
+    add_goal(:one, :run, cot: false, week: WEEK - 7)
+    newest = WeekResults.find(nil)
+    assert_equal [ WEEK, WEEK - 7, [] ], [ newest.period.begin, newest.previous_week, newest.rows ]
+  end
+
+  test "members go by name whatever its case, nameless ones last, and only those who missed one that week" do
     users(:one).update!(name: "bình")
     users(:facebook_no_email).update!(name: "An")
     users(:not_connected).update!(name: "Chi")
-    %i[ one two facebook_no_email ].each { |user| add_goal(user, :run, cot: true) }
-    add_goal(:not_connected, :run, cot: true, week: WEEK - 7)
+    %i[ one two facebook_no_email ].each { |user| add_goal(user, :run, cot: false) }
+    add_goal(:not_connected, :run, cot: true)
+    add_goal(:not_connected, :run, cot: false, week: WEEK - 7)
     assert_equal [ "An", "bình", nil ], rows(WeekResults.find(nil)).map(&:first)
   end
 
