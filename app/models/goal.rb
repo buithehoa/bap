@@ -82,6 +82,11 @@ class Goal < ApplicationRecord
     target_cot.present? && target_cot.positive?
   end
 
+  # Until the cutoff, for a COT of 0.
+  def nothing_due_yet?
+    target_cot == 0 && !cot_passed?
+  end
+
   def cot_passed?
     Time.current > self.class.cot(period)
   end

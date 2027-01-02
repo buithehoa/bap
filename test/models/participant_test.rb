@@ -48,11 +48,24 @@ class ParticipantTest < ActiveSupport::TestCase
     end
   end
 
-  test "before the cutoff a COT of 0 counts toward the Total, so it isn't 100% from the start" do
-    travel_to LAST_MINUTE
+  test "before the cutoff a COT of 0 is left out when another activity has one due" do
     add_goal(users(:one), "Run", 20, cot: 0)
     add_goal(users(:one), "Swim", 2, cot: 1)
-    { [ 0, 1_000 ] => 50, [ 10_000, 1_000 ] => 75, [ 20_000, 1_000 ] => 100 }.each do |(run, swim), percent|
+    { [ 0, 0 ] => [ 0, 0 ], [ 20_000, 0 ] => [ 0, 50 ], [ 0, 500 ] => [ 50, 12 ], [ 0, 1_000 ] => [ 100, 25 ] }.each do |(run, swim), (before, after)|
+      travel_to LAST_MINUTE
+      WeeklyTotal.delete_all
+      save_totals(:one_strava, ran(run), swam(swim))
+      assert_equal before, Participant.find(users(:one).id).percent, "#{run} m run, #{swim} m swum, before"
+      travel_to AFTER_COT
+      assert_equal after, Participant.find(users(:one).id).percent, "#{run} m run, #{swim} m swum, after"
+    end
+  end
+
+  test "when every COT is 0 the Totals count from the start, so nobody is at 100% without a workout" do
+    travel_to LAST_MINUTE
+    add_goal(users(:one), "Run", 20, cot: 0)
+    add_goal(users(:one), "Swim", 2, cot: 0)
+    { [ 0, 0 ] => 0, [ 20_000, 1_000 ] => 75, [ 20_000, 2_000 ] => 100 }.each do |(run, swim), percent|
       WeeklyTotal.delete_all
       save_totals(:one_strava, ran(run), swam(swim))
       assert_equal percent, Participant.find(users(:one).id).percent, "#{run} m run, #{swim} m swum"
