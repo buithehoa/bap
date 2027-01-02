@@ -5,6 +5,7 @@
 
   <%= render "shared/page_header", title: "Goals", back_path: participant_path(Current.user), back_label: "Back to your page" %>
   <p id="goal-period" class="mt-1 text-gray-600"><%= format_period(@period) %></p>
+  <p id="cot" class="text-gray-600">COT (cutoff time): <%= Goal.cot(@period).strftime("%-d %b, %H:%M") %></p>
 
   <% if @goals.empty? %>
     <p id="no-goals" class="mt-6 text-gray-700">No goals yet this week. Add your first one. 🌽</p>
@@ -13,7 +14,7 @@
       <% @goals.each do |goal| %>
         <li id="<%= dom_id(goal) %>" class="goal flex items-center gap-4 px-4 py-3">
           <span class="flex-1 font-medium"><%= goal.activity_type.name %></span>
-          <span class="tabular-nums"><%= format_target(goal) %></span>
+          <span class="tabular-nums"><%= format_goal(goal) %></span>
           <%= link_to "Edit", edit_goal_path(goal), aria: { label: "Edit #{goal.activity_type.name} goal" },
                 class: "text-sm text-gray-600 underline underline-offset-2 hover:text-gray-900" %>
           <%= button_to "Delete", goal_path(goal), method: :delete, aria: { label: "Delete #{goal.activity_type.name} goal" },

@@ -10,15 +10,16 @@ class GoalsTest < ApplicationSystemTestCase
     click_on "Set Goals"
 
     select "Run (km)", from: "Activity"
-    fill_in "Target", with: "15"
+    fill_in "COT", with: "5"
+    fill_in "Total", with: "15"
     click_on "Add"
     assert_text "Run goal saved."
 
     find("a[aria-label='Edit Run goal']").click
-    assert_selector "h1", text: "Edit goal" # both pages have a Target field
-    fill_in "Target", with: "12,5"
+    assert_selector "h1", text: "Edit goal" # both pages have a Total field
+    fill_in "Total", with: "12,5"
     click_on "Save"
-    assert_text "12.5 km"
+    assert_text "COT 5 · Total 12.5 km"
 
     find("a[aria-label='Back to your page']").click
     assert_text "9.2 / 12.5 km"

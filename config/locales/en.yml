@@ -34,3 +34,5 @@ en:
       goal:
         activity_type: Activity
         activity_type_id: Activity
+        target: Total
+        target_cot: COT

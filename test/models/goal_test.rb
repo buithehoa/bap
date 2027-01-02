@@ -1,9 +1,9 @@
 require "test_helper"
 
 class GoalTest < ActiveSupport::TestCase
-  def build(user: users(:one), type: :run, target: "15", **attrs)
+  def build(user: users(:one), type: :run, target: "15", target_cot: "1", **attrs)
     period = Goal.current_period
-    user.goals.new(activity_type: type && activity_types(type), target: target, starts_on: period.begin, ends_on: period.end, **attrs)
+    user.goals.new(activity_type: type && activity_types(type), target: target, target_cot: target_cot, starts_on: period.begin, ends_on: period.end, **attrs)
   end
 
   test "the current period is Monday to Sunday in Ho Chi Minh time" do
@@ -26,6 +26,36 @@ class GoalTest < ActiveSupport::TestCase
     assert build(target: "1000").valid?
     assert build(type: :yoga, target: "168").valid?
     assert_not build(type: :yoga, target: "169").valid?
+  end
+
+  test "COT accepts a comma, and may equal the total" do
+    assert_equal 1.5, build(target_cot: " 1,5 ").tap(&:validate!).target_cot
+    assert build(target: "15", target_cot: "15").valid?
+  end
+
+  test "refuses a COT that is missing, not positive or more than the total" do
+    { "" => "COT is not a number", "abc" => "COT is not a number", "0" => "COT must be greater than 0",
+      "15.01" => "COT can't be more than Total" }.each do |input, message|
+      assert_equal [ message ], build(target: "15", target_cot: input).tap(&:validate).errors.full_messages, input
+    end
+  end
+
+  test "a wrong total is the only complaint when the COT is fine" do
+    assert_equal [ "Total is not a number" ], build(target: "abc", target_cot: "5").tap(&:validate).errors.full_messages
+  end
+
+  test "the COT is the end of Thursday in Ho Chi Minh time" do
+    goal = build(starts_on: "2027-01-04", ends_on: "2027-01-10")
+    assert_equal "2027-01-07 23:59 +0700", Goal.cot(goal.period).strftime("%F %H:%M %z")
+    travel_to Time.zone.local(2027, 1, 7, 23, 59)
+    assert_not goal.cot_passed?
+    travel_to Time.zone.local(2027, 1, 8, 0, 0)
+    assert goal.cot_passed?
+  end
+
+  test "COT in meters or seconds, nil for goals saved before it existed" do
+    assert_equal 1_500, build(type: :swim, target: "3", target_cot: "1.5").target_cot_amount
+    assert_nil build(target_cot: nil).target_cot_amount
   end
 
   test "needs an activity type" do

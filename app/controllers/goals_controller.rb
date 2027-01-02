@@ -37,7 +37,7 @@ class GoalsController < ApplicationController
     end
 
     def goal_params
-      params.expect(goal: [ :activity_type_id, :target ])
+      params.expect(goal: [ :activity_type_id, :target_cot, :target ])
     end
 
     def save_or_render(template)

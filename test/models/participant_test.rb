@@ -52,7 +52,7 @@ class ParticipantTest < ActiveSupport::TestCase
   private
     def add_goal(user, activity, target)
       period = Goal.current_period
-      user.goals.create!(activity_type: ActivityType.find_by!(name: activity), target: target, starts_on: period.begin, ends_on: period.end)
+      user.goals.create!(activity_type: ActivityType.find_by!(name: activity), target: target, target_cot: 1, starts_on: period.begin, ends_on: period.end)
     end
 
     def save_totals(connection, *entries)

@@ -1,5 +1,6 @@
 # A user's target for one activity type over a period: "Run 15 km, Mon 21 – Sun 27 Dec".
-# The target is in the activity type's unit (km or hours).
+# The target is the week's total, and target_cot is how much of it is due by the cutoff time (COT).
+# Both are in the activity type's unit (km or hours). Goals saved before COT existed have no target_cot.
 class Goal < ApplicationRecord
   MAX_TARGET = { "km" => 1_000, "h" => 7 * 24 }.freeze
 
@@ -14,15 +15,25 @@ class Goal < ApplicationRecord
   validates :starts_on, presence: true
   validates :ends_on, comparison: { greater_than_or_equal_to: :starts_on }, if: :starts_on
   validates :target, numericality: { greater_than: 0, less_than_or_equal_to: ->(goal) { MAX_TARGET.fetch(goal.unit, 1_000) } }
+  validates :target_cot, numericality: { greater_than: 0 }
+  validate :target_cot_within_target
 
   # This week, Monday to Sunday, in the app's time zone.
   def self.current_period
     Time.zone.today.all_week(:monday)
   end
 
-  # Vietnamese decimals use a comma: "1,5" is 1.5.
+  # The cutoff time: the end of the period's Thursday, in the app's time zone.
+  def self.cot(period = current_period)
+    (period.begin + 3).in_time_zone.end_of_day
+  end
+
   def target=(value)
-    super(value.is_a?(String) ? value.strip.tr(",", ".") : value)
+    super(decimal_point(value))
+  end
+
+  def target_cot=(value)
+    super(decimal_point(value))
   end
 
   def period
@@ -31,6 +42,30 @@ class Goal < ApplicationRecord
 
   # In meters or seconds, to compare with WeeklySummary's totals.
   def target_amount
-    target * (distance? ? 1_000 : 3_600)
+    base_amount(target)
   end
+
+  def target_cot_amount
+    base_amount(target_cot) if target_cot
+  end
+
+  def cot_passed?
+    Time.current > self.class.cot(period)
+  end
+
+  private
+    # Vietnamese decimals use a comma: "1,5" is 1.5.
+    def decimal_point(value)
+      value.is_a?(String) ? value.strip.tr(",", ".") : value
+    end
+
+    def base_amount(number)
+      number * (distance? ? 1_000 : 3_600)
+    end
+
+    def target_cot_within_target
+      return if errors.include?(:target) || errors.include?(:target_cot)
+
+      errors.add(:target_cot, "can't be more than Total") if target_cot > target
+    end
 end

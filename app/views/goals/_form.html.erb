@@ -9,13 +9,16 @@
       <%= form.select :activity_type_id, activity_types.map { |type| [ activity_type_label(type), type.id ] }, {},
             class: "mt-1 h-11 rounded-md border border-gray-300 bg-white px-3" %>
     </div>
-    <div>
-      <%= form.label :target, class: "block text-sm text-gray-600" %>
-      <%# Text, not number: some browsers refuse "1,5" in number fields. %>
-      <%= form.text_field :target, value: goal.errors.any? ? goal.target_before_type_cast : (goal.target && goal_number(goal.target)),
-            inputmode: "decimal", autocomplete: "off", required: true, placeholder: "15",
-            class: "mt-1 h-11 w-20 rounded-md border border-gray-300 px-3" %>
-    </div>
+    <%# COT is how much is due by the cutoff time; Total is the whole week, COT included. %>
+    <% { target_cot: "5", target: "15" }.each do |field, example| %>
+      <div>
+        <%= form.label field, class: "block text-sm text-gray-600" %>
+        <%# Text, not number: some browsers refuse "1,5" in number fields. %>
+        <%= form.text_field field, value: goal.errors.any? ? goal.public_send(:"#{field}_before_type_cast") : (goal[field] && goal_number(goal[field])),
+              inputmode: "decimal", autocomplete: "off", required: true, placeholder: example,
+              class: "mt-1 h-11 w-20 rounded-md border border-gray-300 px-3" %>
+      </div>
+    <% end %>
     <%= form.submit submit, class: "h-11 rounded-md bg-amber-400 px-4 font-medium hover:bg-amber-500 cursor-pointer" %>
   </div>
 <% end %>
