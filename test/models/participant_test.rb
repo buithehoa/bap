@@ -1,6 +1,11 @@
 require "test_helper"
 
 class ParticipantTest < ActiveSupport::TestCase
+  AFTER_COT = Time.zone.local(2026, 12, 25, 10, 0)
+  LAST_MINUTE = Time.zone.local(2026, 12, 24, 23, 59, 59)
+
+  setup { travel_to AFTER_COT }
+
   test "progress is the average over goals, each capped at 100%" do
     add_goal(users(:one), "Run", 10)
     add_goal(users(:one), "Swim", 2)
@@ -17,6 +22,29 @@ class ParticipantTest < ActiveSupport::TestCase
       save_totals(:one_strava, ran(meters))
       participant = Participant.find(users(:one).id)
       assert_equal expected, [ participant.percent, participant.corns ], "#{meters} m"
+    end
+  end
+
+  test "percent counts toward the COT until the cutoff, then toward the Total; corns always the Total" do
+    add_goal(users(:one), "Run", 20, cot: 5)
+    { 4_000 => [ 80, 20 ], 4_999 => [ 99, 24 ], 5_000 => [ 100, 25 ], 20_000 => [ 100, 100 ] }.each do |meters, (before, after)|
+      travel_to LAST_MINUTE
+      WeeklyTotal.delete_all
+      save_totals(:one_strava, ran(meters))
+      assert_equal [ before, after / 20 ], Participant.find(users(:one).id).then { |p| [ p.percent, p.corns ] }, "#{meters} m before"
+      travel_to Time.zone.local(2026, 12, 25, 0, 0)
+      assert_equal [ after, after / 20 ], Participant.find(users(:one).id).then { |p| [ p.percent, p.corns ] }, "#{meters} m after"
+    end
+  end
+
+  test "before the cutoff 100% needs every goal's COT, and the Total of a goal without one" do
+    travel_to LAST_MINUTE
+    add_goal(users(:one), "Run", 20, cot: 5)
+    add_goal(users(:one), "Swim", 2, cot: 1).update_column(:target_cot, nil) # saved before COT existed
+    { [ 9_000, 1_000 ] => 75, [ 2_500, 2_000 ] => 75, [ 5_000, 2_000 ] => 100 }.each do |(run, swim), percent|
+      WeeklyTotal.delete_all
+      save_totals(:one_strava, ran(run), swam(swim))
+      assert_equal percent, Participant.find(users(:one).id).percent, "#{run} m run, #{swim} m swum"
     end
   end
 
@@ -50,9 +78,9 @@ class ParticipantTest < ActiveSupport::TestCase
   end
 
   private
-    def add_goal(user, activity, target)
+    def add_goal(user, activity, target, cot: 1)
       period = Goal.current_period
-      user.goals.create!(activity_type: ActivityType.find_by!(name: activity), target: target, target_cot: 1, starts_on: period.begin, ends_on: period.end)
+      user.goals.create!(activity_type: ActivityType.find_by!(name: activity), target: target, target_cot: cot, starts_on: period.begin, ends_on: period.end)
     end
 
     def save_totals(connection, *entries)

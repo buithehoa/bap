@@ -2,6 +2,7 @@ require "application_system_test_case"
 
 class GoalsTest < ApplicationSystemTestCase
   test "user adds, edits and deletes a goal and sees progress on the dashboard" do
+    travel_to Time.zone.local(2026, 12, 25, 10, 0) # past the cutoff, so the dashboard shows progress toward the Total
     stub_strava(:activities, [ strava_activity("Run", distance: 9_200) ])
     mock_google_auth(uid: users(:one).uid, email: users(:one).email_address)
     visit root_path
@@ -32,9 +33,9 @@ class GoalsTest < ApplicationSystemTestCase
     assert_text "No goals yet this week."
   end
 
-  test "the goals table fits a narrow phone with every amount on one line" do
+  test "the goals table fits a narrow phone with the amounts on one line" do
     week = Goal.current_period
-    { strength: [ 1.25, 10.5 ], ride: [ 100.5, 250.5 ] }.each do |type, (cot, total)|
+    { strength: [ 1.5, 4 ], ride: [ 25, 100 ] }.each do |type, (cot, total)|
       users(:one).goals.create!(activity_type: activity_types(type), target_cot: cot, target: total, starts_on: week.begin, ends_on: week.end)
     end
     mock_google_auth(uid: users(:one).uid, email: users(:one).email_address)

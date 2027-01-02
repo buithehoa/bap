@@ -35,20 +35,31 @@ class Participant
     @lines = weekly_total ? GoalProgress.lines(WeeklySummary.rows(weekly_total.totals, activity_types), goals) : []
   end
 
-  # The average over this week's goals, from 0 to 1, each goal counting for at most 1.
+  # Toward the whole week's goals: the average, from 0 to 1, each goal counting for at most 1.
   # nil without goals or without current totals.
   def progress
-    return if goals.empty? || updated_at.nil?
-
-    lines.filter_map(&:progress).sum / goals.size
+    average(&:progress)
   end
 
-  # Rounded down, like corns, so 100% and five corns always mean finished.
+  # The same toward what is due next: the COTs until the cutoff, then the Totals.
+  def due_progress
+    average(&:due_progress)
+  end
+
+  # Of what is due next. Rounded down, so 100% means every goal's COT (or Total) is reached.
   def percent
-    (progress * 100).floor if progress
+    (due_progress * 100).floor if due_progress
   end
 
+  # Of the whole week. Rounded down, so five corns always mean finished.
   def corns
     (progress * CORNS).floor if progress
   end
+
+  private
+    def average(&progress)
+      return if goals.empty? || updated_at.nil?
+
+      lines.filter_map(&progress).sum / goals.size
+    end
 end

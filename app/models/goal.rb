@@ -49,6 +49,12 @@ class Goal < ApplicationRecord
     base_amount(target_cot) if target_cot
   end
 
+  # What counts right now: the COT until the cutoff, then the Total.
+  # Always the Total for a goal without a COT.
+  def due_amount
+    cot_passed? ? target_amount : target_cot_amount || target_amount
+  end
+
   def cot_passed?
     Time.current > self.class.cot(period)
   end
