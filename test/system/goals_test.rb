@@ -31,4 +31,27 @@ class GoalsTest < ApplicationSystemTestCase
     accept_confirm { find("button[aria-label='Delete Run goal']").click }
     assert_text "No goals yet this week."
   end
+
+  test "a small COT still shows as its own bar on a phone" do
+    week = Goal.current_period
+    users(:one).goals.create!(activity_type: activity_types(:run), target_cot: 1, target: 100, starts_on: week.begin, ends_on: week.end)
+    mock_google_auth(uid: users(:one).uid, email: users(:one).email_address)
+    page.current_window.resize_to(360, 700)
+    visit root_path
+    click_on "Sign in with Google"
+    find("#you a.name").click
+    assert_selector "progress", count: 2
+    cot, rest, line = evaluate_script(<<~JS)
+      (() => {
+        const box = selector => document.querySelector(selector).getBoundingClientRect()
+        const cot = box("progress[aria-label='Run COT']"), rest = box("progress[aria-label='Run rest of week']")
+        return [ cot.width, { left: rest.left - cot.right, right: rest.right }, box("li.activity-total").right ]
+      })()
+    JS
+    assert_operator cot, :>=, 12
+    assert_operator rest["left"], :>, 0 # the gap that marks the COT
+    assert_operator rest["right"], :<, line
+  ensure
+    page.current_window.resize_to(1400, 1400)
+  end
 end
